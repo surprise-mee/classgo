@@ -261,7 +261,7 @@ let st={done:0,cur:1,plan:{},works:[]};
 try{Object.assign(st,JSON.parse(localStorage.getItem('classgo')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('classgo',JSON.stringify(st))}catch(e){}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)};
-const GAS_URL='';
+const GAS_URL='https://script.google.com/macros/s/AKfycbyBu8zk4_HjDDfLTxEwqRGn4inPureT6FlAIqaNCU7AfeghMLb_9OFvOzq87IcHE2Ri/exec';
 const remote=!!GAS_URL;
 const CATS=['最佳照護應用','最好玩','最有創意'];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
