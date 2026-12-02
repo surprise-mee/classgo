@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>從 HTML 到互動衛生教育遊戲｜課程敬請期待</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+    background: #25103F;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .orb { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; }
+  .o1 { width: 420px; height: 420px; background: #7C3AED; top: -120px; right: -80px; animation: float 9s ease-in-out infinite; }
+  .o2 { width: 320px; height: 320px; background: #DB2777; bottom: -100px; left: -60px; animation: float 11s ease-in-out infinite reverse; }
+  @keyframes float { 50% { transform: translate(20px, 30px); } }
+  main { position: relative; z-index: 1; text-align: center; padding: 40px 24px; max-width: 720px; }
+  .eyebrow { color: #F472B6; font-weight: 700; font-size: 16px; letter-spacing: 1px; margin-bottom: 18px; }
+  h1 { font-size: clamp(32px, 6vw, 56px); font-weight: 900; line-height: 1.25; margin-bottom: 18px; }
+  .sub { color: #D8B4FE; font-size: clamp(16px, 2.6vw, 20px); line-height: 1.7; margin-bottom: 36px; }
+  .pulse { display: block; width: 100%; max-width: 420px; height: 60px; margin: 0 auto 32px; }
+  .pulse path { fill: none; stroke: #F472B6; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 2.4s ease-in-out infinite; }
+  @keyframes draw { 60%, 100% { stroke-dashoffset: 0; } }
+  .badge { display: inline-block; background: #F5F0FC; color: #25103F; font-weight: 700; font-size: 18px;
+    padding: 12px 28px; border-radius: 999px; }
+  .levels { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 36px; }
+  .lv { border: 1.5px solid rgba(216,180,254,.5); color: #D8B4FE; border-radius: 12px; padding: 8px 14px; font-size: 14px; }
+  .lv b { color: #F472B6; margin-right: 6px; }
+  footer { margin-top: 40px; color: #A78BCA; font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { .orb, .pulse path { animation: none; stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <main>
+    <p class="eyebrow">生成式人工智慧於健康照護教育之應用</p>
+    <h1>從 HTML 到<br>互動衛生教育遊戲</h1>
+    <p class="sub">用 AI 做出你的第一款衛教遊戲<br>闖關課程正在準備中，敬請期待！</p>
+    <svg class="pulse" viewBox="0 0 420 60" aria-hidden="true">
+      <path d="M0 30 H140 L160 30 L172 8 L186 54 L200 18 L212 30 H420"/>
+    </svg>
+    <span class="badge">課程敬請期待</span>
+    <div class="levels" aria-label="課程關卡預告">
+      <span class="lv"><b>1</b>體驗 AI 遊戲</span>
+      <span class="lv"><b>2</b>選擇遊戲類型</span>
+      <span class="lv"><b>3</b>和 AI 一起設計</span>
+      <span class="lv"><b>4</b>生成你的遊戲</span>
+      <span class="lv"><b>5</b>作品博覽會</span>
+    </div>
+    <footer>請先註冊 Claude 帳號，上課當天帶筆電來就可以開始闖關</footer>
+  </main>
+</body>
+</html>
