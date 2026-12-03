@@ -95,6 +95,14 @@ export async function watchMyVotes(cb) {
   }, () => {});
 }
 
+export async function watchMyWorks(cb) {
+  const uid = await ready();
+  return onSnapshot(query(collection(db, 'works'), where('uid', '==', uid)), s => {
+    cb(s.docs.map(d => ({ id: d.id, ...d.data() })).sort((x, y) => ms(y.at) - ms(x.at)));
+  }, () => {});
+}
+export async function setPub(id, pub) { await ready(); await updateDoc(doc(db, 'works', id), { pub: !!pub }); }
+
 export async function getHtml(id) {
   await ready();
   const s = await getDoc(doc(db, 'html', id));

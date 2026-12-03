@@ -54,6 +54,7 @@ h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:10px 0 6px;text-wrap:ba
 .lb .btn{min-height:36px;padding:0 12px;font-size:13px}
 .lb .none{padding:18px 16px;color:var(--mut);margin:0}
 .awards .wait{grid-column:1/-1;background:var(--card);border:1.5px dashed var(--line);border-radius:16px;padding:34px 18px;text-align:center}.awards .wait p{margin:6px 0 0;color:var(--mut)}
+.mine{margin-top:14px}.mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--soft)}.mrow:first-child{border-top:0}.mrow b{font-size:15px}.mrow .v{font:600 11px var(--mono);color:var(--mut)}.mrow .st{font:700 12px inherit;border-radius:8px;padding:2px 8px;background:var(--soft);color:var(--vi)}.mrow .st.pr{color:var(--pk)}.mrow .btn{margin-left:auto;min-height:34px;padding:0 12px;font-size:13px}
 .learn{color:var(--mut);margin:0 0 18px;padding-left:12px;border-left:3px solid var(--vi)}
 h3{font-size:17px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
 h3 .n{font:600 11px var(--mono);background:var(--ink);color:var(--card);border-radius:6px;padding:2px 7px}
@@ -255,10 +256,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
     <p class="hint" style="margin:0">送出者：<b id="subby"></b>。同一個遊戲名稱再送一次，會更新成新版本，不會多出一份。</p>
     <label for="wtitle" class="req">遊戲名稱</label><input type="text" id="wtitle">
     <label>要公開嗎？</label>
-    <div class="chips"><label><input type="radio" name="pub" value="1"><span>同意以暱稱公開在作品牆，讓同學試玩、留言（可隨時請老師下架）</span></label><label><input type="radio" name="pub" value="0"><span>只給老師看</span></label></div>
+    <div class="chips"><label><input type="radio" name="pub" value="1"><span>同意以暱稱公開在作品牆，讓同學試玩、留言（之後可以在下方「我的作品」改成只給老師看）</span></label><label><input type="radio" name="pub" value="0"><span>只給老師看</span></label></div>
     <div class="err" id="e6"></div>
     <div class="row"><button class="btn pk" data-done="6">送出作品</button></div>
   </div>
+  <div class="card mine" id="mineBox" style="display:none"><h3 style="margin:0 0 4px;font-size:16px">我的作品</h3><p class="hint" style="margin:0 0 8px">送出新作品請用不同的名稱；同名會更新成新版本。可以隨時改成公開或只給老師看。</p><div id="mineList"></div></div>
   <div class="group"><h3>作品牆</h3><span id="wallstat"></span><button class="btn ghost" id="reload" style="min-height:34px;padding:0 12px;font-size:13px;margin-left:auto">重新整理</button></div><p class="hint" style="margin-top:-4px">試玩後留言：一個優點、一個建議。每人在三個獎項各投一票，不能投自己的作品。</p>
     <div class="board" id="wall"></div>
   <p class="note" id="offnote">預覽模式：尚未連上後台，作品、留言和投票只存在這台裝置。</p>
@@ -285,7 +287,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-let FB=null;try{FB=await import('./fb.js?v=7')}catch(e){console.error(e)}
+let FB=null;try{FB=await import('./fb.js?v=8')}catch(e){console.error(e)}
 {
 const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names=['體驗','方法','設定目標','生成腳本','生成 HTML','博覽會','人氣遊戲','進階'];
@@ -435,6 +437,12 @@ $('#wall').addEventListener('click',async e=>{
  const c=e.target.closest('[data-cm]');if(c){const i=c.dataset.cm,v=$('#cm'+i).value.trim();if(!v)return;const x=W[i];c.disabled=true;if(remote){try{await FB.comment(x.id,v,meTag());$('#cm'+i).value=''}catch(err){toast('留言失敗：'+err.message);c.disabled=false;return}}else{st.works.find(w=>w.id===x.id).c.push({n:meTag(),t:v,d:now()});save()}toast('留言已送出');loadWall();return}
  const vb=e.target.closest('[data-vote]');if(vb){const x=W[vb.dataset.vote],cat=vb.dataset.c;if(remote){try{await FB.vote(x.id,cat)}catch(err){toast('投票失敗，請再試一次');return}}else{st.votes=Object.assign(st.votes||{},{[cat]:x.id});save()}myVotes[cat]=x.id;renderWall();toast(`已投給「${x.title}」：${cat}`)}});
 $('#reload').addEventListener('click',()=>loadWall(true));
+let MW=[],mwOn=false;
+const renderMine=()=>{const box=$('#mineBox');if(!box)return;const L=remote?MW:st.works.filter(w=>st.me&&w.sid===st.me.sid&&!w.ex).map(w=>({id:w.id,title:w.title,pub:w.pub,hidden:false,version:1}));box.style.display=L.length?'':'none';
+ $('#mineList').innerHTML=L.map(w=>`<div class="mrow"><b>${esc(w.title)}</b><span class="v">v${esc(w.version||1)}</span><span class="st ${w.pub?'':'pr'}">${w.hidden?'老師已從作品牆隱藏':w.pub?'公開在作品牆':'只給老師看'}</span><button class="btn ghost" data-pubset="${esc(w.id)}" data-v="${w.pub?0:1}">${w.pub?'改成只給老師看':'改成公開'}</button></div>`).join('')};
+const startMine=async()=>{if(mwOn||!st.me)return;mwOn=true;if(remote){(await FB.watchMyWorks(L=>{MW=L;renderMine()}))}else renderMine()};
+$('#mineList').addEventListener('click',async e=>{const b=e.target.closest('[data-pubset]');if(!b)return;const pub=b.dataset.v==='1';b.disabled=true;
+ try{if(remote)await FB.setPub(b.dataset.pubset,pub);else{const w=st.works.find(x=>x.id===b.dataset.pubset);if(w)w.pub=pub;save();renderMine();loadWall()}toast(pub?'已改成公開':'已改成只給老師看，作品牆上看不到了')}catch(err){toast('更新失敗，請再試一次');b.disabled=false}});
 const nkClose=()=>$('#nk').classList.remove('on');
 $('#meid').addEventListener('click',()=>{if(!st.me)return;$('#nkI').value=st.me.n;$('#nkE').textContent='';$('#nk').classList.add('on');$('#nkI').focus();$('#nkI').select()});
 $('#nkX').addEventListener('click',nkClose);$('#nk').addEventListener('click',e=>{if(e.target.id==='nk')nkClose()});
@@ -477,15 +485,15 @@ const go=k=>{if(k>st.done+1)return;st.cur=k;save();render();scrollTo({top:0,beha
 $('#map').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 const progData=k=>({1:{feats:st.featBy?games.map((g,i)=>g.n+'：'+(st.featBy[i]||[]).join('、')).join('\n'):'',note:$('#q1').value.trim()},2:{quiz:'正確'},3:{plan:fields.map(f=>f.l+'：'+(st.plan[f.k]||'')).join('\n')},4:{script:st.script},5:{fix:$('#p3').textContent||''},6:{},7:{},8:{}}[k]);
 document.querySelectorAll('[data-done]').forEach(b=>b.addEventListener('click',async()=>{const k=+b.dataset.done,m=checks[k]();const er=$('#e'+k);if(er)er.textContent=m;if(m)return;
- if(k===6){b.disabled=true;b.textContent='送出中…';try{const t=$('#wtitle').value.trim(),pub=$('input[name=pub]:checked').value==='1';const upd=await submitWork(t,pub);toast(upd?'已更新成新版本':(pub?'已送出，作品上牆了':'已送出給老師'));loadWall()}catch(err){er.textContent='送出失敗：'+err.message;b.disabled=false;b.textContent='送出作品';return}b.disabled=false;b.textContent='送出作品'}
+ if(k===6){b.disabled=true;b.textContent='送出中…';try{const t=$('#wtitle').value.trim(),pub=$('input[name=pub]:checked').value==='1';const upd=await submitWork(t,pub);toast(upd?'已更新成新版本':(pub?'已送出，作品上牆了':'已送出給老師'));loadWall();startMine();renderMine()}catch(err){er.textContent='送出失敗：'+err.message;b.disabled=false;b.textContent='送出作品';return}b.disabled=false;b.textContent='送出作品'}
  st.done=Math.max(st.done,k);save();sendProgress(k,progData(k));if(k===6){render();return}if(k<8)go(k+1);else{render();toast('全部過關，辛苦了！')}}));
-$('#login').addEventListener('click',async()=>{const n=$('#wn').value.trim();if(!n){$('#e0').textContent='取一個暱稱再開始';return}let id=(st.me&&st.me.sid)||uid();if(remote){$('#login').disabled=true;try{id=await FB.ready()}catch(e){$('#e0').textContent='連線失敗，請確認網路後再按一次';$('#login').disabled=false;return}$('#login').disabled=false}st.me={n,sid:id};save();sendProgress(0,{});render();loadWall()});
+$('#login').addEventListener('click',async()=>{const n=$('#wn').value.trim();if(!n){$('#e0').textContent='取一個暱稱再開始';return}let id=(st.me&&st.me.sid)||uid();if(remote){$('#login').disabled=true;try{id=await FB.ready()}catch(e){$('#e0').textContent='連線失敗，請確認網路後再按一次';$('#login').disabled=false;return}$('#login').disabled=false}st.me={n,sid:id};save();sendProgress(0,{});render();loadWall();startMine()});
 addEventListener('hashchange',()=>{const k=+(location.hash.match(/level-(\d)/)||[])[1];if(k&&k!==st.cur&&k<=st.done+1){st.cur=k;render()}});
 
 fillPlan(st.plan||{});fillFeats();if(st.script)$('#script').value=st.script;if(st.plan&&st.plan.goal)$('#p1').textContent=prompt1(st.plan);if(st.script)$('#p2').textContent=prompt2();
 const h=+(location.hash.match(/level-(\d)/)||[])[1];if(h&&h<=st.done+1)st.cur=h;if(st.cur>st.done+1)st.cur=st.done+1;
 const previewMode=/[?&]preview/.test(location.search);
-const setOpen=o=>{$('#soon').style.display=o?'none':'block';$('#heroBox').style.display=o?'':'none';$('#mainBox').style.display=o?'':'none';$('#code0').style.display=o?'':'none';$('#meid').style.display=o?'':'none';if(o&&!started){started=true;render();loadWall();startAwards()}};
+const setOpen=o=>{$('#soon').style.display=o?'none':'block';$('#heroBox').style.display=o?'':'none';$('#mainBox').style.display=o?'':'none';$('#code0').style.display=o?'':'none';$('#meid').style.display=o?'':'none';if(o&&!started){started=true;render();loadWall();startAwards();startMine()}};
 let started=false;
 if(remote&&st.me)FB.ready().then(id=>{if(st.me.sid!==id){st.me.sid=id;save()}}).catch(()=>{});
 setOpen(false);if(previewMode)setOpen(true);else if(remote)FB.watchOpen(o=>setOpen(o));
