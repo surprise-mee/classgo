@@ -33,10 +33,26 @@ main{max-width:980px;margin:0 auto;padding:18px max(4vw,16px) 80px}
 .lv{display:none;background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 3px 0 var(--line);padding:clamp(18px,3vw,32px)}.lv.show{display:block}
 .tag{display:inline-block;font:600 12px var(--mono);color:var(--pk);border:1.5px solid var(--pk);border-radius:999px;padding:2px 10px}
 h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:10px 0 6px;text-wrap:balance}
-.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:18px}
-.award{background:var(--card);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 3px 0 var(--line);padding:18px;display:flex;flex-direction:column;gap:6px}
-.award .cat{font:700 12px var(--mono);color:var(--pk);letter-spacing:.04em}.award h4{margin:4px 0 0;font-size:19px;line-height:1.35}.award .by{color:var(--mut);font-size:14px}.award .vt{font:700 13px var(--mono);color:var(--vi)}.award .row{margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap}.award .row .btn{min-height:38px;padding:0 14px;font-size:14px}
-.award.wait{grid-column:1/-1;align-items:center;text-align:center;padding:34px 18px}.award.wait p{margin:0;color:var(--mut)}
+.awards{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:18px}
+.lb{background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 3px 0 var(--line);overflow:hidden;display:flex;flex-direction:column}
+.lb-h{display:flex;align-items:center;gap:8px;padding:14px 16px;background:linear-gradient(120deg,var(--vi),var(--pk));color:#fff}
+.lb-h b{font-size:16px}.lb-h .live{margin-left:auto;display:flex;align-items:center;gap:6px;font:700 11px var(--mono);letter-spacing:.08em;background:rgba(255,255,255,.18);border-radius:20px;padding:3px 9px}
+.lb-h .live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.lb ol{list-style:none;margin:0;padding:10px 12px 14px;display:flex;flex-direction:column;gap:8px}
+.lb li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:12px;border:1.5px solid transparent;animation:rise .45s ease-out both}
+.lb li:nth-child(2){animation-delay:.08s}.lb li:nth-child(3){animation-delay:.16s}.lb li:nth-child(n+4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.lb li.r1{background:var(--soft);border-color:var(--line);box-shadow:0 2px 0 var(--line)}
+.lb .md{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 17px var(--mono);color:#fff;background:#9A8FBF;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.lb .r1 .md{background:linear-gradient(140deg,#E0B860,#C08A2E);width:44px;height:44px;font-size:19px}.lb .r2 .md{background:linear-gradient(140deg,#B9B4C8,#8E879F)}.lb .r3 .md{background:linear-gradient(140deg,#D29A78,#A86E4E)}
+.lb .nm{min-width:0}.lb .nm b{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.lb .r1 .nm b{font-size:17px}.lb .nm small{color:var(--mut);font-size:12.5px}
+.lb .vb{display:flex;align-items:center;gap:8px;margin-top:6px}.lb .vb span{flex:1;height:8px;border-radius:6px;background:var(--dot,#E4DEEE);overflow:hidden}.lb .vb span i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--vi),var(--pk));transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.lb .vb em{font:700 12px var(--mono);color:var(--vi);font-style:normal;min-width:36px;text-align:right}
+.lb li.bump{animation:bump .9s ease-out}@keyframes bump{0%{background:#F6D9E6}100%{}}
+.lb .btn{min-height:36px;padding:0 12px;font-size:13px}
+.lb .none{padding:18px 16px;color:var(--mut);margin:0}
+.awards .wait{grid-column:1/-1;background:var(--card);border:1.5px dashed var(--line);border-radius:16px;padding:34px 18px;text-align:center}.awards .wait p{margin:6px 0 0;color:var(--mut)}
 .learn{color:var(--mut);margin:0 0 18px;padding-left:12px;border-left:3px solid var(--vi)}
 h3{font-size:17px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
 h3 .n{font:600 11px var(--mono);background:var(--ink);color:var(--card);border-radius:6px;padding:2px 7px}
@@ -138,7 +154,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
   <p class="sub">用 AI 做出你的第一款衛教遊戲。闖關課程正在準備中，上課時就會開放。</p>
   <svg class="pulse" viewBox="0 0 420 60" aria-hidden="true"><path d="M0 30 H140 L160 30 L172 8 L186 54 L200 18 L212 30 H420"/></svg>
   <span class="badge">課程敬請期待</span>
-  <div class="soonlv" aria-label="課程關卡預告"><span><b>LV.01</b>體驗 AI 遊戲</span><span><b>LV.02</b>認識做法</span><span><b>LV.03</b>設定目標</span><span><b>LV.04</b>生成腳本</span><span><b>LV.05</b>生成遊戲</span><span><b>LV.06</b>作品博覽會</span><span><b>LV.07</b>人氣遊戲</span><span><b>LV.08</b>進階玩法</span></div>
+  <div class="soonlv" aria-label="課程關卡預告"><span><b>LV.01</b>體驗 AI 遊戲</span><span><b>LV.02</b>認識做法</span><span><b>LV.03</b>設定目標</span><span><b>LV.04</b>生成腳本</span><span><b>LV.05</b>生成遊戲</span><span><b>LV.06</b>作品博覽會</span><span><b>LV.07</b>人氣排行榜</span><span><b>LV.08</b>進階玩法</span></div>
   <p class="hint" style="margin-top:28px">上課前請先註冊 Claude 帳號，當天帶筆電來就可以開始闖關。</p>
 </section>
 <header class="hero" id="heroBox" style="display:none">
@@ -248,7 +264,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
 
 <section class="lv" id="sec7">
   <span class="tag">關卡 7｜人氣遊戲</span>
-  <h2>三個類別，票數最高的遊戲</h2>
+  <h2>人氣排行榜：三個類別的前三名</h2>
   <p class="learn">這關學什麼：看看大家最喜歡的作品做對了什麼，下一次你也可以借用。</p>
   <div class="awards" id="awards"></div>
   <div class="row"><button class="btn pk" data-done="7">看完了，前往最後一關</button></div>
@@ -416,12 +432,15 @@ $('#wall').addEventListener('click',async e=>{
  const vb=e.target.closest('[data-vote]');if(vb){const x=W[vb.dataset.vote],cat=vb.dataset.c;if(remote){try{await FB.vote(x.id,cat)}catch(err){toast('投票失敗，請再試一次');return}}else{st.votes=Object.assign(st.votes||{},{[cat]:x.id});save()}myVotes[cat]=x.id;renderWall();toast(`已投給「${x.title}」：${cat}`)}});
 $('#reload').addEventListener('click',()=>loadWall(true));
 let AW=null,awOn=false;
+let prevV={};
 const renderAwards=()=>{const box=$('#awards');if(!box)return;
- if(!AW||!AW.shown){box.innerHTML='<div class="award wait"><b style="font-size:18px">人氣遊戲還沒公布</b><p>老師公布後，三個類別票數最高的遊戲會出現在這裡，票數也會即時更新。</p></div>';return}
- box.innerHTML=AW.list.map(c=>c.items.length?c.items.map(w=>`<article class="award"><span class="cat">${esc(c.cat)}</span><h4>${esc(w.title)}</h4><span class="by">${esc(w.nick)}</span><span class="vt">${w.votes} 票</span><div class="row"><button class="btn" data-aw="${esc(w.id)}" data-t="${esc(w.title+'｜'+w.nick)}">試玩</button></div></article>`).join(''):`<article class="award"><span class="cat">${esc(c.cat)}</span><p class="by">這個類別還沒有人投票</p></article>`).join('')};
+ if(!AW||!AW.shown){prevV={};box.innerHTML='<div class="wait"><b style="font-size:18px">人氣排行榜還沒公布</b><p>老師公布後，三個類別的前三名會出現在這裡，票數即時更新。</p></div>';return}
+ const nv={};
+ box.innerHTML=AW.list.map((c,ci)=>{const mx=Math.max(1,...c.items.map(w=>w.votes));return `<section class="lb"><div class="lb-h"><b>${esc(c.cat)}</b><span class="live"><i></i>LIVE</span></div>${c.items.length?`<ol>${c.items.map(w=>{const k=ci+'_'+w.id,pv=prevV[k];nv[k]=w.votes;const r=w.rank||1;return `<li class="r${Math.min(r,3)}${pv!==undefined&&pv!==w.votes?' bump':''}"><span class="md">${r}</span><div class="nm"><b>${esc(w.title)}</b><small>${esc(w.nick)}</small><div class="vb"><span><i data-w="${Math.round(w.votes/mx*100)}" style="width:${pv!==undefined?Math.round(pv/mx*100):0}%"></i></span><em>${w.votes} 票</em></div></div><button class="btn" data-aw="${esc(w.id)}" data-t="${esc(w.title+'｜'+w.nick)}">試玩</button></li>`}).join('')}</ol>`:'<p class="none">這個類別還沒有人投票</p>'}</section>`}).join('');
+ prevV=nv;requestAnimationFrame(()=>requestAnimationFrame(()=>box.querySelectorAll('[data-w]').forEach(i=>i.style.width=i.dataset.w+'%')))};
 const openPlay=async(id,title,fs)=>{let h=null;if(remote){try{h=await FB.getHtml(id)}catch(err){toast('讀取作品失敗')}}else h=(st.works.find(w=>w.id===id)||{}).html;if(!h)return;loadPlayer('pw',h,title);$('#ov').classList.add('on');$('#ov').setAttribute('aria-hidden','false');if(fs){const pl=$('#pl_pw'),b=pl.querySelector('[data-pfs]');const fb=()=>{pl.classList.add('max');b.textContent='離開全螢幕'};try{const r=pl.requestFullscreen&&pl.requestFullscreen();if(r&&r.catch)r.catch(fb);else if(!r)fb()}catch(e){fb()}}else $('#ovx').focus()};
 $('#awards').addEventListener('click',e=>{const b=e.target.closest('[data-aw]');if(b)openPlay(b.dataset.aw,b.dataset.t,!!b.dataset.fs)});
-const localAwards=()=>{const t={};CATS.forEach(c=>t[c]={});Object.entries(st.votes||{}).forEach(([c,id])=>{if(t[c])t[c][id]=(t[c][id]||0)+1});return{shown:true,list:CATS.map(c=>{const L=Object.entries(t[c]);const mx=Math.max(0,...L.map(x=>x[1]));return{cat:c,items:L.filter(x=>x[1]===mx&&mx>0).map(([id,v])=>{const w=st.works.find(x=>x.id===id)||{};return{id,title:w.title||'',nick:w.nick||'',votes:v}})}})}};
+const localAwards=()=>{const t={};CATS.forEach(c=>t[c]={});Object.entries(st.votes||{}).forEach(([c,id])=>{if(t[c])t[c][id]=(t[c][id]||0)+1});return{shown:true,list:CATS.map(c=>{const L=Object.entries(t[c]);const mx=Math.max(0,...L.map(x=>x[1]));L.sort((a,b)=>b[1]-a[1]);return{cat:c,items:L.slice(0,3).map(([id,v],i)=>{const w=st.works.find(x=>x.id===id)||{};return{id,title:w.title||'',nick:w.nick||'',votes:v,rank:i+1}})}})}};
 const startAwards=()=>{if(awOn)return;awOn=true;if(remote)FB.watchAwards(a=>{AW=a;renderAwards()});else{AW=localAwards();renderAwards()}};
 const closeOv=()=>{$('#ov').classList.remove('on');$('#ov').setAttribute('aria-hidden','true');$('#st_pw').innerHTML=''};
 $('#ovx').addEventListener('click',closeOv);$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on')&&!document.fullscreenElement&&!document.querySelector('.player.max'))closeOv()});
