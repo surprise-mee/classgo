@@ -117,7 +117,8 @@ pre.prompt{white-space:pre-wrap;background:var(--soft);border:1.5px solid var(--
 .msg{background:var(--card);border:1px solid var(--dot);border-radius:12px;padding:8px 12px}.msg b{font-size:13px}.msg small{font:500 11px var(--mono);color:var(--mut);margin-left:6px}.msg p{margin:2px 0 0;font-size:14px}
 .cform{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:6px;margin-top:4px}.cform input{padding:8px 10px;font-size:15px;border-radius:10px}.cform button{min-height:40px;padding:0 14px;font-size:14px}
 @media(max-width:600px){.cform{grid-template-columns:minmax(0,1fr)}}
-.meid:empty{display:none}.meid{font:600 12px var(--mono);color:var(--vi);background:var(--soft);border-radius:8px;padding:3px 8px;white-space:nowrap}
+.meid:empty{display:none}.meid{font:600 12px var(--mono);color:var(--vi);background:var(--soft);border:1px solid transparent;border-radius:8px;padding:3px 8px;white-space:nowrap;cursor:pointer}.meid:hover{border-color:var(--vi)}.meid:not(:empty)::after{content:' ✎';opacity:.75}.meid:empty{display:none}
+.nk{display:none;position:fixed;inset:0;z-index:45;background:rgba(30,24,46,.55);align-items:center;justify-content:center;padding:20px}.nk.on{display:flex}.nk .card{width:min(420px,100%);margin:0}.nk h3{margin:0 0 4px}.nk p{margin:0 0 12px;color:var(--mut);font-size:14px}.nk input{width:100%}.nk .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 .votes{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}.votes button{font:600 12px inherit;border:1.3px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:5px 10px;cursor:pointer;min-height:32px}.votes button.on{background:var(--pk);color:var(--vit);border-color:var(--pk)}.votes button:disabled{opacity:.45;cursor:not-allowed}
 .vote-k{font:600 11px var(--mono);color:var(--mut);padding:0 16px 6px}
 td ol{margin:0;padding-left:18px}
@@ -148,7 +149,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
 </style>
 </head>
 <body>
-<div class="top"><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E7B6CB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-5 4 10 2-5h7"/></svg></span><b>衛教遊戲闖關</b><span class="code" id="code0">LV 0/7</span><span class="meid" id="meid"></span></div>
+<div class="top"><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E7B6CB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-5 4 10 2-5h7"/></svg></span><b>衛教遊戲闖關</b><span class="code" id="code0">LV 0/7</span><button type="button" class="meid" id="meid" title="修改暱稱" aria-label="修改暱稱"></button></div>
 <section id="soon" class="soon">
   <p class="eyebrow">生成式人工智慧於健康照護教育之應用</p>
   <h1>從 HTML 到互動衛生教育遊戲</h1>
@@ -169,7 +170,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
 <section class="card" id="who" style="display:none;box-shadow:0 3px 0 var(--line)">
   <span class="tag">開始之前</span>
   <h2>先登入，老師才收得到你的作品</h2>
-  <p class="learn">取一個自己的暱稱就好，不需要真實姓名。暱稱會顯示在作品牆和留言上，盡量不要跟同學重複。</p>
+  <p class="learn">取一個自己的暱稱就好，不需要真實姓名。暱稱會顯示在作品牆和留言上，盡量不要跟同學重複；取錯了可以點右上角的暱稱修改。</p>
   <label for="wn" class="req">暱稱</label><input type="text" id="wn" placeholder="例：小藍" autocomplete="off" maxlength="20">
   <div class="err" id="e0"></div>
   <div class="row"><button class="btn" id="login">開始闖關</button></div>
@@ -279,11 +280,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
   <div class="row"><button class="btn pk" data-done="8">完成全部關卡</button></div>
 </section>
 </main>
+<div class="nk" id="nk" role="dialog" aria-modal="true" aria-labelledby="nkT"><div class="card"><h3 id="nkT">修改暱稱</h3><p>作品牆和排行榜上的名字會一起更新；已經送出的留言會保留原本的名字。</p><input type="text" id="nkI" maxlength="30" aria-label="新暱稱"><div class="err" id="nkE"></div><div class="row"><button type="button" class="btn ghost" id="nkX">取消</button><button type="button" class="btn" id="nkOk">儲存</button></div></div></div>
 <div class="ov" id="ov" aria-hidden="true"><div class="ovbox" role="dialog" aria-label="作品試玩"><button class="ovx" id="ovx" aria-label="關閉試玩">✕ 關閉</button><div id="pw"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-let FB=null;try{FB=await import('./fb.js?v=5')}catch(e){console.error(e)}
+let FB=null;try{FB=await import('./fb.js?v=6')}catch(e){console.error(e)}
 {
 const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names=['體驗','方法','設定目標','生成腳本','生成 HTML','博覽會','人氣遊戲','進階'];
@@ -432,6 +434,13 @@ $('#wall').addEventListener('click',async e=>{
  const c=e.target.closest('[data-cm]');if(c){const i=c.dataset.cm,v=$('#cm'+i).value.trim();if(!v)return;const x=W[i];c.disabled=true;if(remote){try{await FB.comment(x.id,v,meTag());$('#cm'+i).value=''}catch(err){toast('留言失敗：'+err.message);c.disabled=false;return}}else{st.works.find(w=>w.id===x.id).c.push({n:meTag(),t:v,d:now()});save()}toast('留言已送出');loadWall();return}
  const vb=e.target.closest('[data-vote]');if(vb){const x=W[vb.dataset.vote],cat=vb.dataset.c;if(remote){try{await FB.vote(x.id,cat)}catch(err){toast('投票失敗，請再試一次');return}}else{st.votes=Object.assign(st.votes||{},{[cat]:x.id});save()}myVotes[cat]=x.id;renderWall();toast(`已投給「${x.title}」：${cat}`)}});
 $('#reload').addEventListener('click',()=>loadWall(true));
+const nkClose=()=>$('#nk').classList.remove('on');
+$('#meid').addEventListener('click',()=>{if(!st.me)return;$('#nkI').value=st.me.n;$('#nkE').textContent='';$('#nk').classList.add('on');$('#nkI').focus();$('#nkI').select()});
+$('#nkX').addEventListener('click',nkClose);$('#nk').addEventListener('click',e=>{if(e.target.id==='nk')nkClose()});
+$('#nkI').addEventListener('keydown',e=>{if(e.key==='Enter')$('#nkOk').click();if(e.key==='Escape')nkClose()});
+$('#nkOk').addEventListener('click',async()=>{const n=$('#nkI').value.trim();if(!n){$('#nkE').textContent='暱稱不能空白';return}if(n===st.me.n){nkClose();return}const b=$('#nkOk');b.disabled=true;
+ try{if(remote)await FB.rename(n);else st.works.forEach(w=>{if(w.sid===st.me.sid)w.nick=n})}catch(e){$('#nkE').textContent='更新失敗，請再試一次';b.disabled=false;return}
+ b.disabled=false;st.me.n=n;save();render();if(!remote)loadWall();nkClose();toast('暱稱已改成「'+n+'」')});
 let AW=null,awOn=false;
 let prevV={};
 const CATIC={'最佳照護應用':'<svg viewBox="0 0 24 24" fill="#A85479" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.4.9-1.3 2.3-2.4 4.4-2.4 3.6 0 5.7 3.7 4.2 7.1C19.5 16.4 12 21 12 21z"/><path d="M11 9h2v2.5h2.5v2H13V16h-2v-2.5H8.5v-2H11z" fill="#fff"/></svg>','最好玩':'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.8 3.6a2.6 2.6 0 0 1-4.6 1L15 15.5H9l-1.5 2.1a2.6 2.6 0 0 1-4.6-1L2.1 13A5 5 0 0 1 7 7z" fill="#6B5CA5"/><path d="M7 10v4M5 12h4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="11" r="1.2" fill="#fff"/><circle cx="18" cy="13.4" r="1.2" fill="#fff"/></svg>','最有創意':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a6.8 6.8 0 0 0-4 12.3c.6.5 1 1.2 1 2V18h6v-1.2c0-.8.4-1.5 1-2a6.8 6.8 0 0 0-4-12.3z" fill="#E0B860"/><path d="M9.5 20h5M10.5 22h3" stroke="#4A3F66" stroke-width="1.8" stroke-linecap="round"/><path d="M12 6.5v3l-1.5 2h3L12 14" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'};

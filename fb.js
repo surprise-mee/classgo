@@ -1,7 +1,7 @@
 // 衛教遊戲闖關｜Firebase 連線（課程網站與老師後台共用）
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, serverTimestamp, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 export const ADMIN_EMAIL = 'chia.yi5376@gmail.com';
 export const CATS = ['最佳照護應用', '最好玩', '最有創意'];
@@ -51,6 +51,14 @@ export async function progress(level, data, nick) {
   if (level === 0) o.loginAt = serverTimestamp(); else o.level = level;
   Object.entries(data || {}).forEach(([k, v]) => { if (PMAP[k]) o[PMAP[k]] = String(v || '').slice(0, 20000); });
   await setDoc(doc(db, 'students', uid), o, { merge: true });
+}
+
+export async function rename(nick) {
+  const uid = await ready();
+  nick = String(nick).slice(0, 30);
+  await setDoc(doc(db, 'students', uid), { nick, updatedAt: serverTimestamp() }, { merge: true });
+  const mine = await getDocs(query(collection(db, 'works'), where('uid', '==', uid)));
+  await Promise.all(mine.docs.map(d => updateDoc(d.ref, { nick })));
 }
 
 export async function submit(title, pub, html, nick) {
