@@ -254,7 +254,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-let FB=null;try{FB=await import('./fb.js')}catch(e){console.error(e)}
+let FB=null;try{FB=await import('./fb.js?v=3')}catch(e){console.error(e)}
 {
 const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names=['體驗','方法','設定目標','生成腳本','生成 HTML','博覽會','進階'];
