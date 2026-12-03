@@ -251,7 +251,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
 <section class="lv" id="sec6">
   <span class="tag">關卡 6｜作品博覽會</span>
   <h2>分享你的作品，去玩別人的遊戲</h2>
-  <p class="learn">這關學什麼：從別人的回饋看見自己的作品。留言寫一個優點、一個建議。</p>
+  <p class="learn">這關學什麼：從別人的回饋看見自己的作品。試玩後可以留言寫優點或建議。</p>
   <div class="card">
     <p class="hint" style="margin:0">送出者：<b id="subby"></b>。同一個遊戲名稱再送一次，會更新成新版本，不會多出一份。</p>
     <label for="wtitle" class="req">遊戲名稱</label><input type="text" id="wtitle">
@@ -261,7 +261,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
     <div class="row"><button class="btn pk" data-done="6">送出作品</button></div>
   </div>
   <div class="card mine" id="mineBox" style="display:none"><h3 style="margin:0 0 4px;font-size:16px">我的作品</h3><p class="hint" style="margin:0 0 8px">送出新作品請用不同的名稱；同名會更新成新版本。可以隨時改成公開或只給老師看。</p><div id="mineList"></div></div>
-  <div class="group"><h3>作品牆</h3><span id="wallstat"></span><button class="btn ghost" id="reload" style="min-height:34px;padding:0 12px;font-size:13px;margin-left:auto">重新整理</button></div><p class="hint" style="margin-top:-4px">試玩後留言：一個優點、一個建議。每人在三個獎項各投一票，不能投自己的作品。</p>
+  <div class="group"><h3>作品牆</h3><span id="wallstat"></span><button class="btn ghost" id="reload" style="min-height:34px;padding:0 12px;font-size:13px;margin-left:auto">重新整理</button></div><p class="hint" style="margin-top:-4px">試玩後可以留言寫優點或建議。每人在三個類別各投一票，不能投自己的作品。</p>
     <div class="board" id="wall"></div>
   <p class="note" id="offnote">預覽模式：尚未連上後台，作品、留言和投票只存在這台裝置。</p>
 </section>
@@ -430,7 +430,7 @@ let wallBusy=false;
 let unWall=null;
 const loadWall=async(manual)=>{if(remote){if(!unWall){unWall=FB.watchWall(ws=>{W=ws;renderWall()},()=>toast('作品牆連線中斷，請重新整理頁面'));FB.watchMyVotes(m=>{myVotes=m;renderWall()})}else if(manual)toast('作品牆會自動即時更新');return}else{W=st.works.filter(x=>x.pub).map(x=>({id:x.id,sid:x.sid,nick:x.nick,title:x.title,ex:x.ex,comments:x.c.map(c=>typeof c==='string'?{n:'同學',t:c,d:''}:c)}));myVotes=st.votes||{}}renderWall()};
 const openC={};
-const renderWall=()=>{$('#wallstat').textContent=`${W.length} 件作品`;const mine=st.me&&st.me.sid;$('#wall').innerHTML=W.length?W.map((x,i)=>{const cs=x.comments,show=openC[x.id]?cs:cs.slice(-2);return `<article class="post"><div class="ph"><span class="av" aria-hidden="true">${esc([...String(x.nick)][0]||'?')}</span><div><h4>${esc(x.title)}${x.ex?'<span class="ex">範例</span>':''}</h4><div class="by">${esc(x.nick)}</div></div><span class="pbtn"><button class="btn" data-play="${i}">試玩</button></span></div><div class="vote-k">投票${x.sid===mine?'｜自己的作品不能投':''}</div><div class="votes">${CATS.map(c=>`<button data-vote="${i}" data-c="${c}" class="${myVotes[c]===x.id?'on':''}" ${x.sid===mine?'disabled':''}>${myVotes[c]===x.id?'✓ ':''}${c}</button>`).join('')}</div><div class="thread"><span class="cnt">留言 ${cs.length}</span>${cs.length>2?`<button class="more" data-more="${esc(x.id)}">${openC[x.id]?'收合':'看全部 '+cs.length+' 則'}</button>`:''}${show.map(c=>`<div class="msg"><b>${esc(c.n)}</b><small>${esc(c.d||'')}</small><p>${esc(c.t)}</p></div>`).join('')}<div class="cform" style="grid-template-columns:minmax(0,1fr) auto"><input type="text" id="cm${i}" placeholder="一個優點、一個建議" aria-label="留言內容" maxlength="300"><button class="btn" data-cm="${i}">送出</button></div></div></article>`}).join(''):'<p class="hint">還沒有公開的作品，送出第一份吧。</p>'};
+const renderWall=()=>{$('#wallstat').textContent=`${W.length} 件作品`;const mine=st.me&&st.me.sid;$('#wall').innerHTML=W.length?W.map((x,i)=>{const cs=x.comments,show=openC[x.id]?cs:cs.slice(-2);return `<article class="post"><div class="ph"><span class="av" aria-hidden="true">${esc([...String(x.nick)][0]||'?')}</span><div><h4>${esc(x.title)}${x.ex?'<span class="ex">範例</span>':''}</h4><div class="by">${esc(x.nick)}</div></div><span class="pbtn"><button class="btn" data-play="${i}">試玩</button></span></div><div class="vote-k">投票${x.sid===mine?'｜自己的作品不能投':''}</div><div class="votes">${CATS.map(c=>`<button data-vote="${i}" data-c="${c}" class="${myVotes[c]===x.id?'on':''}" ${x.sid===mine?'disabled':''}>${myVotes[c]===x.id?'✓ ':''}${c}</button>`).join('')}</div><div class="thread"><span class="cnt">留言 ${cs.length}</span>${cs.length>2?`<button class="more" data-more="${esc(x.id)}">${openC[x.id]?'收合':'看全部 '+cs.length+' 則'}</button>`:''}${show.map(c=>`<div class="msg"><b>${esc(c.n)}</b><small>${esc(c.d||'')}</small><p>${esc(c.t)}</p></div>`).join('')}<div class="cform" style="grid-template-columns:minmax(0,1fr) auto"><input type="text" id="cm${i}" placeholder="輸入留言（優點或建議）" aria-label="留言內容" maxlength="300"><button class="btn" data-cm="${i}">送出</button></div></div></article>`}).join(''):'<p class="hint">還沒有公開的作品，送出第一份吧。</p>'};
 $('#wall').addEventListener('click',async e=>{
  const p=e.target.closest('[data-play]');if(p){const x=W[p.dataset.play];let h=null;if(remote){try{h=await FB.getHtml(x.id)}catch(err){toast('讀取作品失敗')}}else h=(st.works.find(w=>w.id===x.id)||{}).html;if(h){loadPlayer('pw',h,x.title+'｜'+x.nick);$('#ov').classList.add('on');$('#ov').setAttribute('aria-hidden','false');$('#ovx').focus()}return}
  const mo=e.target.closest('[data-more]');if(mo){openC[mo.dataset.more]=!openC[mo.dataset.more];renderWall();return}
