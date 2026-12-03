@@ -266,7 +266,8 @@ const remote=!!GAS_URL;
 const CATS=['最佳照護應用','最好玩','最有創意'];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const api=async(body)=>{const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.error||'失敗');return j};
-const apiGet=async(q)=>{const r=await fetch(GAS_URL+'?'+new URLSearchParams(q));const j=await r.json();if(!j.ok)throw new Error(j.error||'失敗');return j};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const apiGet=async(q,tries=4)=>{let last;for(let i=0;i<tries;i++){try{const r=await fetch(GAS_URL+'?'+new URLSearchParams(q));const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.error||'失敗'),{app:1});return j}catch(e){last=e;if(e.app)throw e;await wait(1200*(i+1)+Math.random()*1500)}}throw last};
 const meTag=()=>st.me?st.me.n:'';
 const sendProgress=(level,data)=>{if(!remote||!st.me)return;api({action:'progress',sid:st.me.sid,nick:st.me.n,level,data}).catch(()=>{})};
 
@@ -394,7 +395,8 @@ if(!remote&&!st.seeded){st.works.unshift({id:'ex1',sid:'ex',nick:'小葵',title:
 st.works.forEach(w=>{if(!w.id)w.id=uid();if(!w.sid)w.sid=st.me?st.me.sid:'me'});
 const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 let W=[],myVotes={};
-const loadWall=async()=>{if(remote){try{const j=await apiGet({action:'wall',sid:st.me?st.me.sid:''});W=j.works;myVotes=j.myVotes||{}}catch(e){toast('作品牆載入失敗，稍後再試')}}else{W=st.works.filter(x=>x.pub).map(x=>({id:x.id,sid:x.sid,nick:x.nick,title:x.title,ex:x.ex,comments:x.c.map(c=>typeof c==='string'?{n:'同學',t:c,d:''}:c)}));myVotes=st.votes||{}}renderWall()};
+let wallBusy=false;
+const loadWall=async(manual)=>{if(remote){if(wallBusy)return;wallBusy=true;try{const j=await apiGet({action:'wall',sid:st.me?st.me.sid:''});W=j.works;myVotes=j.myVotes||{}}catch(e){if(manual||!W.length)toast('作品牆連線較忙，過幾秒會自動再試')}finally{wallBusy=false}}else{W=st.works.filter(x=>x.pub).map(x=>({id:x.id,sid:x.sid,nick:x.nick,title:x.title,ex:x.ex,comments:x.c.map(c=>typeof c==='string'?{n:'同學',t:c,d:''}:c)}));myVotes=st.votes||{}}renderWall()};
 const openC={};
 const renderWall=()=>{$('#wallstat').textContent=`${W.length} 件作品`;const mine=st.me&&st.me.sid;$('#wall').innerHTML=W.length?W.map((x,i)=>{const cs=x.comments,show=openC[x.id]?cs:cs.slice(-2);return `<article class="post"><div class="ph"><span class="av" aria-hidden="true">${esc([...String(x.nick)][0]||'?')}</span><div><h4>${esc(x.title)}${x.ex?'<span class="ex">範例</span>':''}</h4><div class="by">${esc(x.nick)}</div></div><span class="pbtn"><button class="btn" data-play="${i}">試玩</button></span></div><div class="vote-k">投票${x.sid===mine?'｜自己的作品不能投':''}</div><div class="votes">${CATS.map(c=>`<button data-vote="${i}" data-c="${c}" class="${myVotes[c]===x.id?'on':''}" ${x.sid===mine?'disabled':''}>${myVotes[c]===x.id?'✓ ':''}${c}</button>`).join('')}</div><div class="thread"><span class="cnt">留言 ${cs.length}</span>${cs.length>2?`<button class="more" data-more="${esc(x.id)}">${openC[x.id]?'收合':'看全部 '+cs.length+' 則'}</button>`:''}${show.map(c=>`<div class="msg"><b>${esc(c.n)}</b><small>${esc(c.d||'')}</small><p>${esc(c.t)}</p></div>`).join('')}<div class="cform" style="grid-template-columns:minmax(0,1fr) auto"><input type="text" id="cm${i}" placeholder="一個優點、一個建議" aria-label="留言內容" maxlength="300"><button class="btn" data-cm="${i}">送出</button></div></div></article>`}).join(''):'<p class="hint">還沒有公開的作品，送出第一份吧。</p>'};
 $('#wall').addEventListener('click',async e=>{
@@ -402,10 +404,10 @@ $('#wall').addEventListener('click',async e=>{
  const mo=e.target.closest('[data-more]');if(mo){openC[mo.dataset.more]=!openC[mo.dataset.more];renderWall();return}
  const c=e.target.closest('[data-cm]');if(c){const i=c.dataset.cm,v=$('#cm'+i).value.trim();if(!v)return;const x=W[i];c.disabled=true;if(remote){try{await api({action:'comment',sid:st.me.sid,nick:meTag(),workId:x.id,text:v})}catch(err){toast('留言失敗：'+err.message);c.disabled=false;return}}else{st.works.find(w=>w.id===x.id).c.push({n:meTag(),t:v,d:now()});save()}toast('留言已送出');loadWall();return}
  const vb=e.target.closest('[data-vote]');if(vb){const x=W[vb.dataset.vote],cat=vb.dataset.c;if(remote){try{await api({action:'vote',sid:st.me.sid,workId:x.id,cat})}catch(err){toast(err.message);return}}else{st.votes=Object.assign(st.votes||{},{[cat]:x.id});save()}myVotes[cat]=x.id;renderWall();toast(`已投給「${x.title}」：${cat}`)}});
-$('#reload').addEventListener('click',loadWall);
+$('#reload').addEventListener('click',()=>loadWall(true));
 const closeOv=()=>{$('#ov').classList.remove('on');$('#ov').setAttribute('aria-hidden','true');$('#st_pw').innerHTML=''};
 $('#ovx').addEventListener('click',closeOv);$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on')&&!document.fullscreenElement&&!document.querySelector('.player.max'))closeOv()});
-setInterval(()=>{if(remote&&st.cur===6&&!document.hidden)loadWall()},20000);
+const pollWall=()=>setTimeout(()=>{if(remote&&started&&st.cur===6&&!document.hidden)loadWall();pollWall()},25000+Math.random()*15000);pollWall();
 const submitWork=async(title,pub)=>{if(remote){const j=await api({action:'submit',sid:st.me.sid,nick:st.me.n,title,pub,html});return j.updated}const old=st.works.find(w=>w.sid===st.me.sid&&w.title===title);if(old){old.html=html;old.pub=pub;save();return true}st.works.push({id:uid(),sid:st.me.sid,nick:meTag(),title,pub,html,c:[]});save();return false};
 
 const checks={
@@ -437,7 +439,7 @@ const previewMode=/[?&]preview/.test(location.search);
 const setOpen=o=>{$('#soon').style.display=o?'none':'block';$('#heroBox').style.display=o?'':'none';$('#mainBox').style.display=o?'':'none';$('#code0').style.display=o?'':'none';$('#meid').style.display=o?'':'none';if(o&&!started){started=true;render();loadWall()}};
 let started=false;
 const checkOpen=async()=>{if(previewMode){setOpen(true);return}if(!remote){setOpen(false);return}try{const j=await apiGet({action:'status'});setOpen(!!j.open)}catch(e){setOpen(false)}};
-setOpen(false);checkOpen();setInterval(()=>{if(!started&&!document.hidden)checkOpen()},30000);
+setOpen(false);checkOpen();setInterval(()=>{if(!started&&!document.hidden)setTimeout(checkOpen,Math.random()*10000)},30000);
 }
 </script>
 </body>
