@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg) radial-gradient(var(--dot) 1px,transparent 1.
 .eyebrow{font:600 12px var(--mono);color:var(--pk);margin:0 0 6px}
 h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 6px;font-weight:900;text-wrap:balance}
 .sub{color:var(--mut);margin:0 0 18px}
-.map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.map{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .stamp{min-height:62px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 13px/1.25 inherit;cursor:pointer;box-shadow:0 2px 0 var(--line);padding:6px 4px;text-align:center;transition:transform .12s}
 .stamp small{display:block;font:600 11px var(--mono);color:var(--mut)}
 .stamp.done{background:var(--soft);color:var(--ink)}.stamp.done small{color:var(--vi)}
@@ -33,6 +33,10 @@ main{max-width:980px;margin:0 auto;padding:18px max(4vw,16px) 80px}
 .lv{display:none;background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 3px 0 var(--line);padding:clamp(18px,3vw,32px)}.lv.show{display:block}
 .tag{display:inline-block;font:600 12px var(--mono);color:var(--pk);border:1.5px solid var(--pk);border-radius:999px;padding:2px 10px}
 h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:10px 0 6px;text-wrap:balance}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:18px}
+.award{background:var(--card);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 3px 0 var(--line);padding:18px;display:flex;flex-direction:column;gap:6px}
+.award .cat{font:700 12px var(--mono);color:var(--pk);letter-spacing:.04em}.award h4{margin:4px 0 0;font-size:19px;line-height:1.35}.award .by{color:var(--mut);font-size:14px}.award .vt{font:700 13px var(--mono);color:var(--vi)}.award .row{margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap}.award .row .btn{min-height:38px;padding:0 14px;font-size:14px}
+.award.wait{grid-column:1/-1;align-items:center;text-align:center;padding:34px 18px}.award.wait p{margin:0;color:var(--mut)}
 .learn{color:var(--mut);margin:0 0 18px;padding-left:12px;border-left:3px solid var(--vi)}
 h3{font-size:17px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
 h3 .n{font:600 11px var(--mono);background:var(--ink);color:var(--card);border-radius:6px;padding:2px 7px}
@@ -134,13 +138,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
   <p class="sub">用 AI 做出你的第一款衛教遊戲。闖關課程正在準備中，上課時就會開放。</p>
   <svg class="pulse" viewBox="0 0 420 60" aria-hidden="true"><path d="M0 30 H140 L160 30 L172 8 L186 54 L200 18 L212 30 H420"/></svg>
   <span class="badge">課程敬請期待</span>
-  <div class="soonlv" aria-label="課程關卡預告"><span><b>LV.01</b>體驗 AI 遊戲</span><span><b>LV.02</b>認識做法</span><span><b>LV.03</b>設定目標</span><span><b>LV.04</b>生成腳本</span><span><b>LV.05</b>生成遊戲</span><span><b>LV.06</b>作品博覽會</span><span><b>LV.07</b>進階玩法</span></div>
+  <div class="soonlv" aria-label="課程關卡預告"><span><b>LV.01</b>體驗 AI 遊戲</span><span><b>LV.02</b>認識做法</span><span><b>LV.03</b>設定目標</span><span><b>LV.04</b>生成腳本</span><span><b>LV.05</b>生成遊戲</span><span><b>LV.06</b>作品博覽會</span><span><b>LV.07</b>頒獎典禮</span><span><b>LV.08</b>進階玩法</span></div>
   <p class="hint" style="margin-top:28px">上課前請先註冊 Claude 帳號，當天帶筆電來就可以開始闖關。</p>
 </section>
 <header class="hero" id="heroBox" style="display:none">
   <p class="eyebrow">生成式人工智慧於健康照護教育之應用</p>
   <h1>從 HTML 到互動衛生教育遊戲</h1>
-  <p class="sub">七個關卡，用 AI 做出你的第一款衛教遊戲</p>
+  <p class="sub">八個關卡，用 AI 做出你的第一款衛教遊戲</p>
   <nav class="map" id="map" aria-label="闖關進度"></nav>
   <div class="bar" aria-hidden="true"><i id="barFill" style="width:0"></i></div>
 </header>
@@ -243,21 +247,29 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
 </section>
 
 <section class="lv" id="sec7">
-  <span class="tag">關卡 7｜進階玩法</span>
+  <span class="tag">關卡 7｜頒獎典禮</span>
+  <h2>三個獎項，票數最高的作品</h2>
+  <p class="learn">這關學什麼：看看大家最喜歡的作品做對了什麼，下一次你也可以借用。</p>
+  <div class="awards" id="awards"></div>
+  <div class="row"><button class="btn pk" data-done="7">看完了，前往最後一關</button></div>
+</section>
+
+<section class="lv" id="sec8">
+  <span class="tag">關卡 8｜進階玩法</span>
   <h2>想再升級？看看下一步可以做什麼</h2>
   <p class="learn">有付費版或還有額度的人可以跟著操作，其他人看示範就好。</p>
   <div class="card"><table><thead><tr><th>工具</th><th>能做到什麼</th><th>製作步驟</th></tr></thead><tbody id="adv"></tbody></table></div>
-  <div class="row"><button class="btn pk" data-done="7">完成全部關卡</button></div>
+  <div class="row"><button class="btn pk" data-done="8">完成全部關卡</button></div>
 </section>
 </main>
 <div class="ov" id="ov" aria-hidden="true"><div class="ovbox" role="dialog" aria-label="作品試玩"><button class="ovx" id="ovx" aria-label="關閉試玩">✕ 關閉</button><div id="pw"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-let FB=null;try{FB=await import('./fb.js?v=3')}catch(e){console.error(e)}
+let FB=null;try{FB=await import('./fb.js?v=4')}catch(e){console.error(e)}
 {
 const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const names=['體驗','方法','設定目標','生成腳本','生成 HTML','博覽會','進階'];
+const names=['體驗','方法','設定目標','生成腳本','生成 HTML','博覽會','頒獎','進階'];
 let st={done:0,cur:1,plan:{},works:[]};
 try{Object.assign(st,JSON.parse(localStorage.getItem('classgo')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('classgo',JSON.stringify(st))}catch(e){}};
@@ -403,6 +415,14 @@ $('#wall').addEventListener('click',async e=>{
  const c=e.target.closest('[data-cm]');if(c){const i=c.dataset.cm,v=$('#cm'+i).value.trim();if(!v)return;const x=W[i];c.disabled=true;if(remote){try{await FB.comment(x.id,v,meTag());$('#cm'+i).value=''}catch(err){toast('留言失敗：'+err.message);c.disabled=false;return}}else{st.works.find(w=>w.id===x.id).c.push({n:meTag(),t:v,d:now()});save()}toast('留言已送出');loadWall();return}
  const vb=e.target.closest('[data-vote]');if(vb){const x=W[vb.dataset.vote],cat=vb.dataset.c;if(remote){try{await FB.vote(x.id,cat)}catch(err){toast('投票失敗，請再試一次');return}}else{st.votes=Object.assign(st.votes||{},{[cat]:x.id});save()}myVotes[cat]=x.id;renderWall();toast(`已投給「${x.title}」：${cat}`)}});
 $('#reload').addEventListener('click',()=>loadWall(true));
+let AW=null,awOn=false;
+const renderAwards=()=>{const box=$('#awards');if(!box)return;
+ if(!AW||!AW.shown){box.innerHTML='<div class="award wait"><b style="font-size:18px">頒獎典禮還沒開始</b><p>老師公布後，三個獎項票數最高的作品會出現在這裡。</p></div>';return}
+ box.innerHTML=AW.list.map(c=>c.items.length?c.items.map(w=>`<article class="award"><span class="cat">🏆 ${esc(c.cat)}</span><h4>${esc(w.title)}</h4><span class="by">${esc(w.nick)}</span><span class="vt">${w.votes} 票</span><div class="row"><button class="btn" data-aw="${esc(w.id)}" data-t="${esc(w.title+'｜'+w.nick)}">試玩</button><button class="btn ghost" data-aw="${esc(w.id)}" data-t="${esc(w.title+'｜'+w.nick)}" data-fs="1">全螢幕</button></div></article>`).join(''):`<article class="award"><span class="cat">🏆 ${esc(c.cat)}</span><p class="by">這個獎項還沒有人投票</p></article>`).join('')};
+const openPlay=async(id,title,fs)=>{let h=null;if(remote){try{h=await FB.getHtml(id)}catch(err){toast('讀取作品失敗')}}else h=(st.works.find(w=>w.id===id)||{}).html;if(!h)return;loadPlayer('pw',h,title);$('#ov').classList.add('on');$('#ov').setAttribute('aria-hidden','false');if(fs){const pl=$('#pl_pw'),b=pl.querySelector('[data-pfs]');const fb=()=>{pl.classList.add('max');b.textContent='離開全螢幕'};try{const r=pl.requestFullscreen&&pl.requestFullscreen();if(r&&r.catch)r.catch(fb);else if(!r)fb()}catch(e){fb()}}else $('#ovx').focus()};
+$('#awards').addEventListener('click',e=>{const b=e.target.closest('[data-aw]');if(b)openPlay(b.dataset.aw,b.dataset.t,!!b.dataset.fs)});
+const localAwards=()=>{const t={};CATS.forEach(c=>t[c]={});Object.entries(st.votes||{}).forEach(([c,id])=>{if(t[c])t[c][id]=(t[c][id]||0)+1});return{shown:true,list:CATS.map(c=>{const L=Object.entries(t[c]);const mx=Math.max(0,...L.map(x=>x[1]));return{cat:c,items:L.filter(x=>x[1]===mx&&mx>0).map(([id,v])=>{const w=st.works.find(x=>x.id===id)||{};return{id,title:w.title||'',nick:w.nick||'',votes:v}})}})}};
+const startAwards=()=>{if(awOn)return;awOn=true;if(remote)FB.watchAwards(a=>{AW=a;renderAwards()});else{AW=localAwards();renderAwards()}};
 const closeOv=()=>{$('#ov').classList.remove('on');$('#ov').setAttribute('aria-hidden','true');$('#st_pw').innerHTML=''};
 $('#ovx').addEventListener('click',closeOv);$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on')&&!document.fullscreenElement&&!document.querySelector('.player.max'))closeOv()});
 const submitWork=async(title,pub)=>{if(remote)return await FB.submit(title,pub,html,st.me.n);const old=st.works.find(w=>w.sid===st.me.sid&&w.title===title);if(old){old.html=html;old.pub=pub;save();return true}st.works.push({id:uid(),sid:st.me.sid,nick:meTag(),title,pub,html,c:[]});save();return false};
@@ -414,26 +434,27 @@ const checks={
  4:()=>{if(document.querySelectorAll('input[name=c4]:checked').length<4)return '四項都檢查過再勾選';const s=$('#script').value.trim();if(!s)return '把確認好的腳本貼上來';st.script=s;$('#p2').textContent=prompt2();return ''},
  5:()=>html?'':'先放上你的 HTML 並預覽',
  6:()=>{const t=$('#wtitle').value.trim(),p=($('input[name=pub]:checked')||{}).value;if(!t)return '填上遊戲名稱';if(p===undefined)return '選擇要不要公開';if(!html)return '先在關卡 5 放上你的 HTML';return ''},
- 7:()=>''};
+ 7:()=>'',
+ 8:()=>''};
 
 const render=()=>{
  $('#map').innerHTML=names.map((n,i)=>{const k=i+1,cls=[k<=st.done?'done':'',k<=st.done+1?'open':'',k===st.cur?'cur':''].join(' ');return `<button class="stamp ${cls}" data-go="${k}" ${k>st.done+1?'disabled':''} aria-label="關卡 ${k} ${n}"><small>LV.0${k}${k<=st.done?' ✓':''}</small>${n}</button>`}).join('');
- $('#barFill').style.width=(st.done/7*100)+'%';$('#code0').textContent=`LV ${st.done}/7`;
+ $('#barFill').style.width=(st.done/8*100)+'%';$('#code0').textContent=`LV ${st.done}/8`;
  const ok=!!st.me;$('#who').style.display=ok?'none':'block';document.querySelectorAll('.lv').forEach(s=>s.classList.toggle('show',ok&&s.id==='sec'+st.cur));$('#meid').textContent=ok?meTag():'';if($('#subby'))$('#subby').textContent=meTag();if($('#offnote'))$('#offnote').style.display=remote?'none':'block';
  try{history.replaceState(null,'','#level-'+st.cur)}catch(e){}};
 const go=k=>{if(k>st.done+1)return;st.cur=k;save();render();scrollTo({top:0,behavior:'smooth'})};
 $('#map').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
-const progData=k=>({1:{feats:st.featBy?games.map((g,i)=>g.n+'：'+(st.featBy[i]||[]).join('、')).join('\n'):'',note:$('#q1').value.trim()},2:{quiz:'正確'},3:{plan:fields.map(f=>f.l+'：'+(st.plan[f.k]||'')).join('\n')},4:{script:st.script},5:{fix:$('#p3').textContent||''},6:{},7:{}}[k]);
+const progData=k=>({1:{feats:st.featBy?games.map((g,i)=>g.n+'：'+(st.featBy[i]||[]).join('、')).join('\n'):'',note:$('#q1').value.trim()},2:{quiz:'正確'},3:{plan:fields.map(f=>f.l+'：'+(st.plan[f.k]||'')).join('\n')},4:{script:st.script},5:{fix:$('#p3').textContent||''},6:{},7:{},8:{}}[k]);
 document.querySelectorAll('[data-done]').forEach(b=>b.addEventListener('click',async()=>{const k=+b.dataset.done,m=checks[k]();const er=$('#e'+k);if(er)er.textContent=m;if(m)return;
  if(k===6){b.disabled=true;b.textContent='送出中…';try{const t=$('#wtitle').value.trim(),pub=$('input[name=pub]:checked').value==='1';const upd=await submitWork(t,pub);toast(upd?'已更新成新版本':(pub?'已送出，作品上牆了':'已送出給老師'));loadWall()}catch(err){er.textContent='送出失敗：'+err.message;b.disabled=false;b.textContent='送出作品';return}b.disabled=false;b.textContent='送出作品'}
- st.done=Math.max(st.done,k);save();sendProgress(k,progData(k));if(k===6){render();return}if(k<7)go(k+1);else{render();toast('全部過關，辛苦了！')}}));
+ st.done=Math.max(st.done,k);save();sendProgress(k,progData(k));if(k===6){render();return}if(k<8)go(k+1);else{render();toast('全部過關，辛苦了！')}}));
 $('#login').addEventListener('click',async()=>{const n=$('#wn').value.trim();if(!n){$('#e0').textContent='取一個暱稱再開始';return}let id=(st.me&&st.me.sid)||uid();if(remote){$('#login').disabled=true;try{id=await FB.ready()}catch(e){$('#e0').textContent='連線失敗，請確認網路後再按一次';$('#login').disabled=false;return}$('#login').disabled=false}st.me={n,sid:id};save();sendProgress(0,{});render();loadWall()});
 addEventListener('hashchange',()=>{const k=+(location.hash.match(/level-(\d)/)||[])[1];if(k&&k!==st.cur&&k<=st.done+1){st.cur=k;render()}});
 
 fillPlan(st.plan||{});fillFeats();if(st.script)$('#script').value=st.script;if(st.plan&&st.plan.goal)$('#p1').textContent=prompt1(st.plan);if(st.script)$('#p2').textContent=prompt2();
 const h=+(location.hash.match(/level-(\d)/)||[])[1];if(h&&h<=st.done+1)st.cur=h;if(st.cur>st.done+1)st.cur=st.done+1;
 const previewMode=/[?&]preview/.test(location.search);
-const setOpen=o=>{$('#soon').style.display=o?'none':'block';$('#heroBox').style.display=o?'':'none';$('#mainBox').style.display=o?'':'none';$('#code0').style.display=o?'':'none';$('#meid').style.display=o?'':'none';if(o&&!started){started=true;render();loadWall()}};
+const setOpen=o=>{$('#soon').style.display=o?'none':'block';$('#heroBox').style.display=o?'':'none';$('#mainBox').style.display=o?'':'none';$('#code0').style.display=o?'':'none';$('#meid').style.display=o?'':'none';if(o&&!started){started=true;render();loadWall();startAwards()}};
 let started=false;
 if(remote&&st.me)FB.ready().then(id=>{if(st.me.sid!==id){st.me.sid=id;save()}}).catch(()=>{});
 setOpen(false);if(previewMode)setOpen(true);else if(remote)FB.watchOpen(o=>setOpen(o));

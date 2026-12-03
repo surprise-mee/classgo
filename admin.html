@@ -64,9 +64,9 @@ pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--dot);bord
   </section>
 </main>
 <script type="module">
-import * as FB from './fb.js?v=3';
+import * as FB from './fb.js?v=4';
 const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let D=null,tab='students',selSid=null,playId=null,unwatch=null;
+let AWD=null,D=null,tab='students',selSid=null,playId=null,unwatch=null;
 const alertBox=m=>{$('#upd').textContent='⚠ '+m};
 const show=on=>{$('#loginBox').classList.toggle('hidden',on);$('#app').classList.toggle('hidden',!on);$('#csv').classList.toggle('hidden',!on);$('#out').classList.toggle('hidden',!on)};
 $('#go').addEventListener('click',async()=>{$('#lerr').textContent='';try{await FB.adminSignIn()}catch(e){$('#lerr').textContent=e.code==='auth/popup-blocked'?'瀏覽器擋住了登入視窗，請允許這個網站開啟彈出式視窗後再按一次。':e.code==='auth/popup-closed-by-user'?'登入視窗被關掉了，請再按一次。':'登入沒有完成：'+(e.code||e.message)}});
@@ -74,7 +74,7 @@ $('#out').addEventListener('click',()=>FB.adminSignOut());
 FB.onAdmin(u=>{if(unwatch){unwatch();unwatch=null}D=null;
  if(!u){show(false);$('#openBtn').style.display='none';return}
  if(u.email!==FB.ADMIN_EMAIL){show(false);$('#lerr').textContent=`${u.email} 不是老師帳號，請登出後改用老師的 Google 帳號。`;$('#out').classList.remove('hidden');return}
- show(true);unwatch=FB.adminWatch(d=>{D=d;$('#upd').textContent='即時更新中・'+new Date().toLocaleTimeString('zh-TW',{hour12:false});render()},e=>alertBox('讀取失敗：'+(e.code||e.message)))});
+ show(true);FB.adminWatchAwards(a=>{AWD=a;if(D)render()});unwatch=FB.adminWatch(d=>{D=d;$('#upd').textContent='即時更新中・'+new Date().toLocaleTimeString('zh-TW',{hour12:false});render()},e=>alertBox('讀取失敗：'+(e.code||e.message)))});
 $('#openBtn').addEventListener('click',async()=>{const to=!D.open;if(!confirmOpen(to))return;try{await FB.adminSetOpen(to)}catch(e){alertBox(e.code||e.message)}});
 let armed=0;const confirmOpen=to=>{const b=$('#openBtn');if(armed&&Date.now()-armed<4000){armed=0;return true}armed=Date.now();b.textContent=to?'再按一次確認開放':'再按一次確認關閉';setTimeout(()=>{if(armed&&Date.now()-armed>=3900){armed=0;render()}},4000);return false};
 const nWorks=sid=>D.works.filter(w=>w.sid===sid).length;
@@ -89,8 +89,9 @@ const render=()=>{if(!D)return;
  const keepPv=tab==='works'&&$('#pv')&&!$('#pv').classList.contains('hidden')?[$('#pv'),$('#pvt').textContent]:null;
  ({students:vStudents,works:vWorks,comments:vComments,votes:vVotes})[tab]();
  if(keepPv){$('#pv').replaceWith(keepPv[0]);$('#pvt').textContent=keepPv[1]}};
+$('#view').addEventListener('click',async e=>{const p=e.target.closest('#pubAw'),h=e.target.closest('#hideAw');if(!p&&!h)return;e.stopPropagation();try{await FB.adminSetAwards(!!p,p?winners():[]);}catch(err){alertBox(err.code||err.message)}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
-const lvbar=n=>`<span class="lvbar" title="關卡 ${n}/7">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
+const lvbar=n=>`<span class="lvbar" title="關卡 ${n}/8">${[1,2,3,4,5,6,7,8].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
 const hmOf=t=>{const m=String(t).match(/(\d{1,2}):(\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:''};
 const vStudents=()=>{const S=[...D.students].sort((a,b)=>b.updMs-a.updMs);const s=S.find(x=>x.sid===selSid);
  $('#view').innerHTML=`<div class="split"><div class="card"><table><thead><tr><th>暱稱</th><th>進度</th><th>作品</th><th>更新</th></tr></thead><tbody>${S.map(r=>`<tr data-sid="${esc(r.sid)}" class="${r.sid===selSid?'sel':''}"><td>${esc(r.nick)}</td><td>${lvbar(r.level)}</td><td>${nWorks(r.sid)}</td><td>${esc(hmOf(r.upd))}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">還沒有學生登入</td></tr>'}</tbody></table></div>
@@ -103,7 +104,8 @@ $('#view').addEventListener('click',async e=>{
  const p=e.target.closest('[data-play]');if(p){playId=p.dataset.play;try{const html=await FB.adminHtml(playId);$('#pv').innerHTML='<iframe sandbox="allow-scripts" title="作品預覽"></iframe>';$('#pv iframe').srcdoc=html;$('#pv').classList.remove('hidden');$('#pvt').textContent=wt(playId)}catch(err){alertBox(err.code||err.message)}}});
 const vWorks=()=>{$('#view').innerHTML=`<div class="card"><table><thead><tr><th>遊戲名稱</th><th>作者</th><th>版本</th><th>狀態</th><th>送出時間</th><th></th></tr></thead><tbody>${[...D.works].sort((a,b)=>b.atMs-a.atMs).map(w=>`<tr style="cursor:default"><td><b>${esc(w.title)}</b></td><td>${esc(w.nick)}</td><td>v${esc(w.version)}</td><td>${w.pub?'公開':'只給老師'}${w.hidden?'<span class="tagh">已隱藏</span>':''}</td><td>${esc(w.time)}</td><td style="white-space:nowrap"><button class="btn sm" data-play="${esc(w.id)}">預覽</button> <button class="btn sm ${w.hidden?'ghost':'warn'}" data-hide="${esc(w.id)}" data-type="work" data-v="${w.hidden?0:1}">${w.hidden?'恢復顯示':'從作品牆隱藏'}</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">還沒有作品</td></tr>'}</tbody></table><div id="pvt" style="margin-top:14px;font-weight:700"></div><div id="pv" class="frame hidden"></div></div>`};
 const vComments=()=>{const C=[...D.comments].sort((a,b)=>b.atMs-a.atMs);$('#view').innerHTML=`<div class="card"><p class="empty" style="margin-top:0">最新的在最上面，即時更新。隱藏後學生的作品牆馬上就看不到這則留言。</p>${C.map(c=>`<div class="cm ${c.hidden?'hid':''}"><div><div class="w">${esc(wt(c.workId))}</div><div class="meta">${esc(c.nick)}・${esc(c.time)}${c.hidden?'<span class="tagh">已隱藏</span>':''}</div><p>${esc(c.text)}</p></div><button class="btn sm ${c.hidden?'ghost':'warn'}" data-hide="${esc(c.id)}" data-type="comment" data-v="${c.hidden?0:1}">${c.hidden?'恢復':'隱藏'}</button></div>`).join('')||'<div class="empty">還沒有留言</div>'}</div>`};
-const vVotes=()=>{const t=tally();$('#view').innerHTML=`<div class="rank">${FB.CATS.map(c=>{const L=Object.entries(t[c]).sort((a,b)=>b[1]-a[1]);const max=L.length?L[0][1]:1;return `<div class="card"><h3 style="margin:0 0 6px">${esc(c)}</h3><div class="empty" style="margin-bottom:6px">${L.reduce((s,x)=>s+x[1],0)} 票</div>${L.map(([id,n],i)=>`<div class="rk"><span class="no">${i+1}</span><div>${esc(wt(id))}<div class="bar"><i style="width:${n/max*100}%"></i></div></div><span class="v">${n}</span></div>`).join('')||'<div class="empty">還沒有人投票</div>'}</div>`}).join('')}</div>`};
+const winners=()=>{const t=tally();const ok=id=>D.works.some(w=>w.id===id&&w.pub&&!w.hidden);return FB.CATS.map(c=>{const L=Object.entries(t[c]).filter(([id])=>ok(id));const mx=Math.max(0,...L.map(x=>x[1]));return{cat:c,items:L.filter(x=>x[1]===mx&&mx>0).map(([id,v])=>{const w=D.works.find(x=>x.id===id);return{id,title:w.title,nick:w.nick,votes:v}})}})};
+const vVotes=()=>{const t=tally();const shown=AWD&&AWD.shown;$('#view').innerHTML=`<div class="card" style="margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b>關卡 7｜頒獎典禮</b><div class="empty">${shown?'已公布給學生。目前公布的是：'+AWD.list.map(c=>c.cat+'「'+(c.items.map(i=>i.title).join('、')||'無')+'」').join('，'):'還沒公布，學生在關卡 7 會看到「頒獎典禮還沒開始」。'}</div></div><button class="btn sm" id="pubAw">${shown?'用目前票數重新公布':'公布得獎作品'}</button>${shown?'<button class="btn sm ghost" id="hideAw">收回公布</button>':''}</div>`+`<div class="rank">${FB.CATS.map(c=>{const L=Object.entries(t[c]).sort((a,b)=>b[1]-a[1]);const max=L.length?L[0][1]:1;return `<div class="card"><h3 style="margin:0 0 6px">${esc(c)}</h3><div class="empty" style="margin-bottom:6px">${L.reduce((s,x)=>s+x[1],0)} 票</div>${L.map(([id,n],i)=>`<div class="rk"><span class="no">${i+1}</span><div>${esc(wt(id))}<div class="bar"><i style="width:${n/max*100}%"></i></div></div><span class="v">${n}</span></div>`).join('')||'<div class="empty">還沒有人投票</div>'}</div>`}).join('')}</div>`};
 const csv=rows=>rows.map(r=>r.map(v=>{const t=String(v==null?'':v);return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}).join(',')).join('\r\n');
 $('#csv').addEventListener('click',()=>{if(!D)return;const t=tally();
  const rows=[['暱稱','完成關卡','關卡1_特色','關卡1_心得','關卡2_測驗','關卡3_設定','關卡4_腳本','關卡5_修改提示','作品','登入時間','更新時間']];

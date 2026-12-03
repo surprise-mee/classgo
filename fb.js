@@ -41,6 +41,10 @@ export function watchOpen(cb) {
 }
 
 const PMAP = { feats: 'l1', note: 'l1note', quiz: 'l2', plan: 'l3', script: 'l4', fix: 'l5' };
+export function watchAwards(cb) {
+  return onSnapshot(doc(db, 'config', 'awards'), s => cb(s.exists() ? s.data() : null), () => cb(null));
+}
+
 export async function progress(level, data, nick) {
   const uid = await ready();
   const o = { nick: String(nick).slice(0, 30), updatedAt: serverTimestamp() };
@@ -120,6 +124,8 @@ export function adminWatch(cb, onErr) {
   ];
   return () => offs.forEach(f => f());
 }
+export function adminWatchAwards(cb) { return onSnapshot(doc(db, 'config', 'awards'), s => cb(s.exists() ? s.data() : null), () => cb(null)); }
+export const adminSetAwards = (shown, list) => setDoc(doc(db, 'config', 'awards'), { shown: !!shown, list: list || [], at: serverTimestamp() });
 export const adminSetOpen = open => setDoc(doc(db, 'config', 'site'), { open: !!open });
 export const adminHide = (type, id, hidden) => updateDoc(doc(db, type === 'work' ? 'works' : 'comments', id), { hidden: !!hidden });
 export async function adminHtml(id) { const s = await getDoc(doc(db, 'html', id)); return s.exists() ? s.data().html : ''; }
