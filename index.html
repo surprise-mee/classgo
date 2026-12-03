@@ -138,7 +138,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
   <p class="sub">用 AI 做出你的第一款衛教遊戲。闖關課程正在準備中，上課時就會開放。</p>
   <svg class="pulse" viewBox="0 0 420 60" aria-hidden="true"><path d="M0 30 H140 L160 30 L172 8 L186 54 L200 18 L212 30 H420"/></svg>
   <span class="badge">課程敬請期待</span>
-  <div class="soonlv" aria-label="課程關卡預告"><span><b>LV.01</b>體驗 AI 遊戲</span><span><b>LV.02</b>認識做法</span><span><b>LV.03</b>設定目標</span><span><b>LV.04</b>生成腳本</span><span><b>LV.05</b>生成遊戲</span><span><b>LV.06</b>作品博覽會</span><span><b>LV.07</b>頒獎典禮</span><span><b>LV.08</b>進階玩法</span></div>
+  <div class="soonlv" aria-label="課程關卡預告"><span><b>LV.01</b>體驗 AI 遊戲</span><span><b>LV.02</b>認識做法</span><span><b>LV.03</b>設定目標</span><span><b>LV.04</b>生成腳本</span><span><b>LV.05</b>生成遊戲</span><span><b>LV.06</b>作品博覽會</span><span><b>LV.07</b>人氣遊戲</span><span><b>LV.08</b>進階玩法</span></div>
   <p class="hint" style="margin-top:28px">上課前請先註冊 Claude 帳號，當天帶筆電來就可以開始闖關。</p>
 </section>
 <header class="hero" id="heroBox" style="display:none">
@@ -247,8 +247,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
 </section>
 
 <section class="lv" id="sec7">
-  <span class="tag">關卡 7｜頒獎典禮</span>
-  <h2>三個獎項，票數最高的作品</h2>
+  <span class="tag">關卡 7｜人氣遊戲</span>
+  <h2>三個類別，票數最高的遊戲</h2>
   <p class="learn">這關學什麼：看看大家最喜歡的作品做對了什麼，下一次你也可以借用。</p>
   <div class="awards" id="awards"></div>
   <div class="row"><button class="btn pk" data-done="7">看完了，前往最後一關</button></div>
@@ -269,7 +269,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
 let FB=null;try{FB=await import('./fb.js?v=5')}catch(e){console.error(e)}
 {
 const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const names=['體驗','方法','設定目標','生成腳本','生成 HTML','博覽會','頒獎','進階'];
+const names=['體驗','方法','設定目標','生成腳本','生成 HTML','博覽會','人氣遊戲','進階'];
 let st={done:0,cur:1,plan:{},works:[]};
 try{Object.assign(st,JSON.parse(localStorage.getItem('classgo')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('classgo',JSON.stringify(st))}catch(e){}};
@@ -417,8 +417,8 @@ $('#wall').addEventListener('click',async e=>{
 $('#reload').addEventListener('click',()=>loadWall(true));
 let AW=null,awOn=false;
 const renderAwards=()=>{const box=$('#awards');if(!box)return;
- if(!AW||!AW.shown){box.innerHTML='<div class="award wait"><b style="font-size:18px">頒獎典禮還沒開始</b><p>老師公布後，三個獎項票數最高的作品會出現在這裡。</p></div>';return}
- box.innerHTML=AW.list.map(c=>c.items.length?c.items.map(w=>`<article class="award"><span class="cat">🏆 ${esc(c.cat)}</span><h4>${esc(w.title)}</h4><span class="by">${esc(w.nick)}</span><span class="vt">${w.votes} 票</span><div class="row"><button class="btn" data-aw="${esc(w.id)}" data-t="${esc(w.title+'｜'+w.nick)}">試玩</button><button class="btn ghost" data-aw="${esc(w.id)}" data-t="${esc(w.title+'｜'+w.nick)}" data-fs="1">全螢幕</button></div></article>`).join(''):`<article class="award"><span class="cat">🏆 ${esc(c.cat)}</span><p class="by">這個獎項還沒有人投票</p></article>`).join('')};
+ if(!AW||!AW.shown){box.innerHTML='<div class="award wait"><b style="font-size:18px">人氣遊戲還沒公布</b><p>老師公布後，三個類別票數最高的遊戲會出現在這裡，票數也會即時更新。</p></div>';return}
+ box.innerHTML=AW.list.map(c=>c.items.length?c.items.map(w=>`<article class="award"><span class="cat">${esc(c.cat)}</span><h4>${esc(w.title)}</h4><span class="by">${esc(w.nick)}</span><span class="vt">${w.votes} 票</span><div class="row"><button class="btn" data-aw="${esc(w.id)}" data-t="${esc(w.title+'｜'+w.nick)}">試玩</button></div></article>`).join(''):`<article class="award"><span class="cat">${esc(c.cat)}</span><p class="by">這個類別還沒有人投票</p></article>`).join('')};
 const openPlay=async(id,title,fs)=>{let h=null;if(remote){try{h=await FB.getHtml(id)}catch(err){toast('讀取作品失敗')}}else h=(st.works.find(w=>w.id===id)||{}).html;if(!h)return;loadPlayer('pw',h,title);$('#ov').classList.add('on');$('#ov').setAttribute('aria-hidden','false');if(fs){const pl=$('#pl_pw'),b=pl.querySelector('[data-pfs]');const fb=()=>{pl.classList.add('max');b.textContent='離開全螢幕'};try{const r=pl.requestFullscreen&&pl.requestFullscreen();if(r&&r.catch)r.catch(fb);else if(!r)fb()}catch(e){fb()}}else $('#ovx').focus()};
 $('#awards').addEventListener('click',e=>{const b=e.target.closest('[data-aw]');if(b)openPlay(b.dataset.aw,b.dataset.t,!!b.dataset.fs)});
 const localAwards=()=>{const t={};CATS.forEach(c=>t[c]={});Object.entries(st.votes||{}).forEach(([c,id])=>{if(t[c])t[c][id]=(t[c][id]||0)+1});return{shown:true,list:CATS.map(c=>{const L=Object.entries(t[c]);const mx=Math.max(0,...L.map(x=>x[1]));return{cat:c,items:L.filter(x=>x[1]===mx&&mx>0).map(([id,v])=>{const w=st.works.find(x=>x.id===id)||{};return{id,title:w.title||'',nick:w.nick||'',votes:v}})}})}};
