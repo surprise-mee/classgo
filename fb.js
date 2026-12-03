@@ -5,6 +5,8 @@ import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query
 
 export const ADMIN_EMAIL = 'chia.yi5376@gmail.com';
 export const CATS = ['最佳照護應用', '最好玩', '最有創意'];
+const KEYS = ['care', 'fun', 'idea'];
+const catOf = k => CATS[KEYS.indexOf(k)];
 
 const app = initializeApp({
   apiKey: 'AIzaSyC1YrUddL55P-mhipmwB7hBnf0i-xtb7FU',
@@ -28,7 +30,7 @@ let uidP = null;
 export function ready() {
   if (!uidP) uidP = (async () => {
     const u = await firstUser;
-    if (u && u.isAnonymous) return u.uid;
+    if (u) return u.uid;
     return (await signInAnonymously(auth)).user.uid;
   })();
   return uidP;
@@ -77,7 +79,7 @@ export function watchWall(cb, onErr) {
 export async function watchMyVotes(cb) {
   const uid = await ready();
   return onSnapshot(query(collection(db, 'votes'), where('voter', '==', uid)), s => {
-    const m = {}; s.docs.forEach(d => { const v = d.data(); m[v.cat] = v.workId; }); cb(m);
+    const m = {}; s.docs.forEach(d => { const v = d.data(); if (catOf(v.k)) m[catOf(v.k)] = v.workId; }); cb(m);
   }, () => {});
 }
 
@@ -95,7 +97,9 @@ export async function comment(workId, text, nick) {
 
 export async function vote(workId, cat) {
   const uid = await ready();
-  await setDoc(doc(db, 'votes', uid + '_' + cat), { voter: uid, cat, workId, at: serverTimestamp() });
+  const k = KEYS[CATS.indexOf(cat)];
+  if (!k) throw new Error('沒有這個獎項');
+  await setDoc(doc(db, 'votes', uid + '_' + k), { voter: uid, k, workId, at: serverTimestamp() });
 }
 
 /* ---------- 老師後台 ---------- */
@@ -112,7 +116,7 @@ export function adminWatch(cb, onErr) {
     list('students', 'students', (id, v) => ({ sid: id, nick: v.nick || '', level: v.level || 0, l1: v.l1 || '', l1note: v.l1note || '', l2: v.l2 || '', l3: v.l3 || '', l4: v.l4 || '', l5: v.l5 || '', login: full(v.loginAt), upd: full(v.updatedAt), updMs: ms(v.updatedAt) })),
     list('works', 'works', (id, v) => ({ id, sid: v.uid, nick: v.nick, title: v.title, pub: !!v.pub, hidden: !!v.hidden, version: v.version || 1, time: full(v.at), atMs: ms(v.at) })),
     list('comments', 'comments', (id, v) => ({ id, sid: v.uid, nick: v.nick, workId: v.workId, text: v.text, hidden: !!v.hidden, time: full(v.at), atMs: ms(v.at) })),
-    list('votes', 'votes', (id, v) => ({ voter: v.voter, cat: v.cat, workId: v.workId }))
+    list('votes', 'votes', (id, v) => ({ voter: v.voter, cat: catOf(v.k), workId: v.workId }))
   ];
   return () => offs.forEach(f => f());
 }
