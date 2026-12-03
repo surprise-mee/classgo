@@ -49,12 +49,12 @@ pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--dot);bord
 </style>
 </head>
 <body>
-<div class="top"><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E7B6CB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-5 4 10 2-5h7"/></svg></span><b>衛教遊戲闖關・老師後台</b><div class="r"><button class="btn sm" id="openBtn" style="display:none"></button><span id="upd"></span><label style="display:flex;gap:6px;align-items:center;font-family:inherit"><input type="checkbox" id="auto" checked style="width:16px;height:16px">自動更新</label><button class="btn ghost sm" id="refresh">重新整理</button></div></div>
+<div class="top"><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E7B6CB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-5 4 10 2-5h7"/></svg></span><b>衛教遊戲闖關・老師後台</b><div class="r"><button class="btn sm" id="openBtn" style="display:none"></button><span id="upd"></span><button class="btn ghost sm hidden" id="csv">下載 Excel</button><button class="btn ghost sm hidden" id="out">登出</button></div></div>
 <main>
   <section class="card login" id="loginBox">
-    <h2>管理員登入</h2>
-    <p>輸入在 Apps Script「指令碼屬性」設定的 ADMIN_PASS。</p>
-    <div class="row"><input type="password" id="pass" placeholder="管理密碼" aria-label="管理密碼"><button class="btn" id="go">登入</button></div>
+    <h2>老師登入</h2>
+    <p>用老師的 Google 帳號登入，其他帳號看不到學生資料。</p>
+    <div class="row"><button class="btn" id="go">用 Google 帳號登入</button></div>
     <div class="err" id="lerr"></div>
   </section>
   <section id="app" class="hidden">
@@ -63,46 +63,54 @@ pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--dot);bord
     <div id="view"></div>
   </section>
 </main>
-<script>
-{
-const GAS_URL='https://script.google.com/macros/s/AKfycbyBu8zk4_HjDDfLTxEwqRGn4inPureT6FlAIqaNCU7AfeghMLb_9OFvOzq87IcHE2Ri/exec';
+<script type="module">
+import * as FB from './fb.js';
 const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let pass='';try{pass=sessionStorage.getItem('cg_pass')||''}catch(e){}
-let D=null,tab='students',selSid=null,playId=null;
-const post=async b=>{const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({pass},b))});const j=await r.json();if(!j.ok)throw new Error(j.error||'失敗');return j};
-const load=async()=>{if(!GAS_URL){$('#lerr').textContent='還沒有設定後台網址（GAS_URL）。';return false}
- try{D=await post({action:'admin_data'});$('#upd').textContent='更新於 '+new Date().toLocaleTimeString('zh-TW',{hour12:false});render();return true}catch(e){$('#lerr').textContent=e.message;return false}};
-const login=async()=>{pass=$('#pass').value.trim()||pass;if(await load()){try{sessionStorage.setItem('cg_pass',pass)}catch(e){}$('#loginBox').classList.add('hidden');$('#app').classList.remove('hidden')}};
-$('#go').addEventListener('click',login);$('#pass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
-$('#refresh').addEventListener('click',load);
-$('#openBtn').addEventListener('click',async()=>{const to=!D.open;if(!confirmOpen(to))return;try{await post({action:'admin_open',open:to});await load()}catch(e){alertBox(e.message)}});
-let armed=0;const confirmOpen=to=>{const b=$('#openBtn');if(armed&&Date.now()-armed<4000){armed=0;return true}armed=Date.now();b.textContent=to?'再按一次確認開放':'再按一次確認關閉';return false};
-setInterval(()=>{if($('#auto').checked&&D&&!document.hidden)load()},15000);
+let D=null,tab='students',selSid=null,playId=null,unwatch=null;
+const alertBox=m=>{$('#upd').textContent='⚠ '+m};
+const show=on=>{$('#loginBox').classList.toggle('hidden',on);$('#app').classList.toggle('hidden',!on);$('#csv').classList.toggle('hidden',!on);$('#out').classList.toggle('hidden',!on)};
+$('#go').addEventListener('click',async()=>{$('#lerr').textContent='';try{await FB.adminSignIn()}catch(e){$('#lerr').textContent='登入沒有完成：'+(e.code||e.message)}});
+$('#out').addEventListener('click',()=>FB.adminSignOut());
+FB.onAdmin(u=>{if(unwatch){unwatch();unwatch=null}D=null;
+ if(!u){show(false);$('#openBtn').style.display='none';return}
+ if(u.email!==FB.ADMIN_EMAIL){show(false);$('#lerr').textContent=`${u.email} 不是老師帳號，請登出後改用老師的 Google 帳號。`;$('#out').classList.remove('hidden');return}
+ show(true);unwatch=FB.adminWatch(d=>{D=d;$('#upd').textContent='即時更新中・'+new Date().toLocaleTimeString('zh-TW',{hour12:false});render()},e=>alertBox('讀取失敗：'+(e.code||e.message)))});
+$('#openBtn').addEventListener('click',async()=>{const to=!D.open;if(!confirmOpen(to))return;try{await FB.adminSetOpen(to)}catch(e){alertBox(e.code||e.message)}});
+let armed=0;const confirmOpen=to=>{const b=$('#openBtn');if(armed&&Date.now()-armed<4000){armed=0;return true}armed=Date.now();b.textContent=to?'再按一次確認開放':'再按一次確認關閉';setTimeout(()=>{if(armed&&Date.now()-armed>=3900){armed=0;render()}},4000);return false};
+const nWorks=sid=>D.works.filter(w=>w.sid===sid).length;
 const wt=id=>{const w=D.works.find(x=>x.id===id);return w?w.title+'｜'+w.nick:'（已刪除的作品）'};
-const render=()=>{
- const ob=$('#openBtn');ob.style.display='';ob.textContent=D.open?'課程網站：已開放（點擊關閉）':'課程網站：敬請期待中（點擊開放）';ob.className='btn sm '+(D.open?'warn':'');
- const vis=D.comments.filter(c=>!c.hidden).length,pubW=D.works.filter(w=>w.pub&&!w.hidden).length,fin=D.students.filter(s=>Number(s['目前關卡'])>=6).length;
+const tally=()=>{const t={};FB.CATS.forEach(c=>t[c]={});D.votes.forEach(v=>{if(t[v.cat])t[v.cat][v.workId]=(t[v.cat][v.workId]||0)+1});return t};
+const render=()=>{if(!D)return;
+ const ob=$('#openBtn');ob.style.display='';if(!armed){ob.textContent=D.open?'課程網站：已開放（點擊關閉）':'課程網站：敬請期待中（點擊開放）';ob.className='btn sm '+(D.open?'warn':'')}
+ const vis=D.comments.filter(c=>!c.hidden).length,pubW=D.works.filter(w=>w.pub&&!w.hidden).length,fin=new Set(D.works.map(w=>w.sid)).size;
  $('#stats').innerHTML=[[D.students.length,'登入學生'],[fin,'已送出作品的學生'],[pubW+' / '+D.works.length,'公開作品 / 全部'],[vis+' / '+D.comments.length,'顯示中留言 / 全部']].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
- const T=[['students','學生答案',D.students.length],['works','作品',D.works.length],['comments','留言控管',D.comments.length],['votes','投票結果','']];
+ const T=[['students','學生答案',D.students.length],['works','作品',D.works.length],['comments','留言控管',D.comments.length],['votes','投票結果',D.votes.length]];
  $('#tabs').innerHTML=T.map(([k,l,n])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${l}<span class="n">${n}</span></button>`).join('');
- ({students:vStudents,works:vWorks,comments:vComments,votes:vVotes})[tab]()};
+ const keepPv=tab==='works'&&$('#pv')&&!$('#pv').classList.contains('hidden')?[$('#pv'),$('#pvt').textContent]:null;
+ ({students:vStudents,works:vWorks,comments:vComments,votes:vVotes})[tab]();
+ if(keepPv){$('#pv').replaceWith(keepPv[0]);$('#pvt').textContent=keepPv[1]}};
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
 const lvbar=n=>`<span class="lvbar" title="關卡 ${n}/7">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
-const vStudents=()=>{const S=[...D.students].sort((a,b)=>String(b['更新時間']).localeCompare(String(a['更新時間'])));const s=S.find(x=>x.sid===selSid);
- $('#view').innerHTML=`<div class="split"><div class="card"><table><thead><tr><th>暱稱</th><th>進度</th><th>作品</th><th>更新</th></tr></thead><tbody>${S.map(r=>`<tr data-sid="${esc(r.sid)}" class="${r.sid===selSid?'sel':''}"><td>${esc(r['暱稱'])}</td><td>${lvbar(Number(r['目前關卡'])||0)}</td><td>${esc(r['作品數']||0)}</td><td>${esc(String(r['更新時間']).slice(11,16))}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">還沒有學生登入</td></tr>'}</tbody></table></div>
- <div class="card detail">${s?`<h3>${esc(s['暱稱'])}</h3><div class="sub">目前關卡 ${esc(s['目前關卡'])}／作品 ${esc(s['作品數']||0)} 份／登入 ${esc(s['登入時間'])}</div>
- ${[['關卡 1｜看到的特色','關卡1_特色'],['關卡 1｜心得','關卡1_心得'],['關卡 2｜小測驗','關卡2_測驗'],['關卡 3｜遊戲設定','關卡3_設定'],['關卡 4｜確認的腳本','關卡4_腳本'],['關卡 5｜修改提示','關卡5_修改提示']].map(([l,k])=>`<h4>${l}</h4>${s[k]?`<pre>${esc(s[k])}</pre>`:'<div class="empty">尚未作答</div>'}`).join('')}
+const hmOf=t=>{const m=String(t).match(/(\d{1,2}):(\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:''};
+const vStudents=()=>{const S=[...D.students].sort((a,b)=>b.updMs-a.updMs);const s=S.find(x=>x.sid===selSid);
+ $('#view').innerHTML=`<div class="split"><div class="card"><table><thead><tr><th>暱稱</th><th>進度</th><th>作品</th><th>更新</th></tr></thead><tbody>${S.map(r=>`<tr data-sid="${esc(r.sid)}" class="${r.sid===selSid?'sel':''}"><td>${esc(r.nick)}</td><td>${lvbar(r.level)}</td><td>${nWorks(r.sid)}</td><td>${esc(hmOf(r.upd))}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">還沒有學生登入</td></tr>'}</tbody></table></div>
+ <div class="card detail">${s?`<h3>${esc(s.nick)}</h3><div class="sub">完成到關卡 ${esc(s.level)}／作品 ${nWorks(s.sid)} 份／登入 ${esc(s.login)}</div>
+ ${[['關卡 1｜看到的特色','l1'],['關卡 1｜心得','l1note'],['關卡 2｜小測驗','l2'],['關卡 3｜遊戲設定','l3'],['關卡 4｜確認的腳本','l4'],['關卡 5｜修改提示','l5']].map(([l,k])=>`<h4>${l}</h4>${s[k]?`<pre>${esc(s[k])}</pre>`:'<div class="empty">尚未作答</div>'}`).join('')}
  <h4>作品</h4>${D.works.filter(w=>w.sid===s.sid).map(w=>`<div>${esc(w.title)}<span class="tagp">v${esc(w.version)}</span>${w.pub?'':'<span class="tagp">只給老師</span>'}</div>`).join('')||'<div class="empty">尚未送出</div>'}`:'<div class="empty">點左邊的學生，查看每一關的答案。</div>'}</div></div>`};
 $('#view').addEventListener('click',async e=>{
  const r=e.target.closest('[data-sid]');if(r){selSid=r.dataset.sid;render();return}
- const h=e.target.closest('[data-hide]');if(h){h.disabled=true;try{await post({action:'admin_set',type:h.dataset.type,id:h.dataset.hide,hidden:h.dataset.v==='1'});await load()}catch(err){alertBox(err.message)}return}
- const p=e.target.closest('[data-play]');if(p){playId=p.dataset.play;try{const r2=await fetch(GAS_URL+'?'+new URLSearchParams({action:'html',id:playId,pass}));const j=await r2.json();if(!j.ok)throw new Error(j.error);$('#pv').innerHTML='<iframe sandbox="allow-scripts" title="作品預覽"></iframe>';$('#pv iframe').srcdoc=j.html;$('#pv').classList.remove('hidden');$('#pvt').textContent=wt(playId)}catch(err){alertBox(err.message)}}});
-const alertBox=m=>{$('#upd').textContent='⚠ '+m};
-const vWorks=()=>{$('#view').innerHTML=`<div class="card"><table><thead><tr><th>遊戲名稱</th><th>作者</th><th>版本</th><th>狀態</th><th>送出時間</th><th></th></tr></thead><tbody>${[...D.works].reverse().map(w=>`<tr style="cursor:default"><td><b>${esc(w.title)}</b></td><td>${esc(w.nick)}</td><td>v${esc(w.version)}</td><td>${w.pub?'公開':'只給老師'}${w.hidden?'<span class="tagh">已隱藏</span>':''}</td><td>${esc(w.time)}</td><td style="white-space:nowrap"><button class="btn sm" data-play="${esc(w.id)}">預覽</button> <button class="btn sm ${w.hidden?'ghost':'warn'}" data-hide="${esc(w.id)}" data-type="work" data-v="${w.hidden?0:1}">${w.hidden?'恢復顯示':'從作品牆隱藏'}</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">還沒有作品</td></tr>'}</tbody></table><div id="pvt" style="margin-top:14px;font-weight:700"></div><div id="pv" class="frame hidden"></div></div>`};
-const vComments=()=>{const C=[...D.comments].reverse();$('#view').innerHTML=`<div class="card"><p class="empty" style="margin-top:0">最新的在最上面，每 15 秒自動更新。隱藏後學生的作品牆就看不到這則留言。</p>${C.map(c=>`<div class="cm ${c.hidden?'hid':''}"><div><div class="w">${esc(wt(c.workId))}</div><div class="meta">${esc(c.nick)}・${esc(c.time)}${c.hidden?'<span class="tagh">已隱藏</span>':''}</div><p>${esc(c.text)}</p></div><button class="btn sm ${c.hidden?'ghost':'warn'}" data-hide="${esc(c.id)}" data-type="comment" data-v="${c.hidden?0:1}">${c.hidden?'恢復':'隱藏'}</button></div>`).join('')||'<div class="empty">還沒有留言</div>'}</div>`};
-const vVotes=()=>{$('#view').innerHTML=`<div class="rank">${D.cats.map(c=>{const t=D.tally[c]||{};const L=Object.entries(t).sort((a,b)=>b[1]-a[1]);const max=L.length?L[0][1]:1;return `<div class="card"><h3 style="margin:0 0 6px">${esc(c)}</h3><div class="empty" style="margin-bottom:6px">${L.reduce((s,x)=>s+x[1],0)} 票</div>${L.map(([id,n],i)=>`<div class="rk"><span class="no">${i+1}</span><div>${esc(wt(id))}<div class="bar"><i style="width:${n/max*100}%"></i></div></div><span class="v">${n}</span></div>`).join('')||'<div class="empty">還沒有人投票</div>'}</div>`}).join('')}</div>`};
-if(pass&&GAS_URL){$('#pass').value=pass;login()}
-}
+ const h=e.target.closest('[data-hide]');if(h){h.disabled=true;try{await FB.adminHide(h.dataset.type,h.dataset.hide,h.dataset.v==='1')}catch(err){alertBox(err.code||err.message);h.disabled=false}return}
+ const p=e.target.closest('[data-play]');if(p){playId=p.dataset.play;try{const html=await FB.adminHtml(playId);$('#pv').innerHTML='<iframe sandbox="allow-scripts" title="作品預覽"></iframe>';$('#pv iframe').srcdoc=html;$('#pv').classList.remove('hidden');$('#pvt').textContent=wt(playId)}catch(err){alertBox(err.code||err.message)}}});
+const vWorks=()=>{$('#view').innerHTML=`<div class="card"><table><thead><tr><th>遊戲名稱</th><th>作者</th><th>版本</th><th>狀態</th><th>送出時間</th><th></th></tr></thead><tbody>${[...D.works].sort((a,b)=>b.atMs-a.atMs).map(w=>`<tr style="cursor:default"><td><b>${esc(w.title)}</b></td><td>${esc(w.nick)}</td><td>v${esc(w.version)}</td><td>${w.pub?'公開':'只給老師'}${w.hidden?'<span class="tagh">已隱藏</span>':''}</td><td>${esc(w.time)}</td><td style="white-space:nowrap"><button class="btn sm" data-play="${esc(w.id)}">預覽</button> <button class="btn sm ${w.hidden?'ghost':'warn'}" data-hide="${esc(w.id)}" data-type="work" data-v="${w.hidden?0:1}">${w.hidden?'恢復顯示':'從作品牆隱藏'}</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">還沒有作品</td></tr>'}</tbody></table><div id="pvt" style="margin-top:14px;font-weight:700"></div><div id="pv" class="frame hidden"></div></div>`};
+const vComments=()=>{const C=[...D.comments].sort((a,b)=>b.atMs-a.atMs);$('#view').innerHTML=`<div class="card"><p class="empty" style="margin-top:0">最新的在最上面，即時更新。隱藏後學生的作品牆馬上就看不到這則留言。</p>${C.map(c=>`<div class="cm ${c.hidden?'hid':''}"><div><div class="w">${esc(wt(c.workId))}</div><div class="meta">${esc(c.nick)}・${esc(c.time)}${c.hidden?'<span class="tagh">已隱藏</span>':''}</div><p>${esc(c.text)}</p></div><button class="btn sm ${c.hidden?'ghost':'warn'}" data-hide="${esc(c.id)}" data-type="comment" data-v="${c.hidden?0:1}">${c.hidden?'恢復':'隱藏'}</button></div>`).join('')||'<div class="empty">還沒有留言</div>'}</div>`};
+const vVotes=()=>{const t=tally();$('#view').innerHTML=`<div class="rank">${FB.CATS.map(c=>{const L=Object.entries(t[c]).sort((a,b)=>b[1]-a[1]);const max=L.length?L[0][1]:1;return `<div class="card"><h3 style="margin:0 0 6px">${esc(c)}</h3><div class="empty" style="margin-bottom:6px">${L.reduce((s,x)=>s+x[1],0)} 票</div>${L.map(([id,n],i)=>`<div class="rk"><span class="no">${i+1}</span><div>${esc(wt(id))}<div class="bar"><i style="width:${n/max*100}%"></i></div></div><span class="v">${n}</span></div>`).join('')||'<div class="empty">還沒有人投票</div>'}</div>`}).join('')}</div>`};
+const csv=rows=>rows.map(r=>r.map(v=>{const t=String(v==null?'':v);return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}).join(',')).join('\r\n');
+$('#csv').addEventListener('click',()=>{if(!D)return;const t=tally();
+ const rows=[['暱稱','完成關卡','關卡1_特色','關卡1_心得','關卡2_測驗','關卡3_設定','關卡4_腳本','關卡5_修改提示','作品','登入時間','更新時間']];
+ D.students.forEach(s=>rows.push([s.nick,s.level,s.l1,s.l1note,s.l2,s.l3,s.l4,s.l5,D.works.filter(w=>w.sid===s.sid).map(w=>`${w.title}(v${w.version}${w.pub?'':'，只給老師'})`).join('；'),s.login,s.upd]));
+ rows.push([]);rows.push(['作品','作者','公開','留言數',...FB.CATS.map(c=>c+'票數')]);
+ D.works.forEach(w=>rows.push([w.title,w.nick,w.pub?'是':'否',D.comments.filter(c=>c.workId===w.id&&!c.hidden).length,...FB.CATS.map(c=>t[c][w.id]||0)]));
+ const blob=new Blob(['﻿'+csv(rows)],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='衛教遊戲闖關_學生答案_'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
 </script>
 </body>
 </html>
