@@ -1,7 +1,7 @@
 // 衛教遊戲闖關｜Firebase 連線（課程網站與老師後台共用）
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, serverTimestamp, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, serverTimestamp, getDocs, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 export const ADMIN_EMAIL = 'chia.yi5376@gmail.com';
 export const CATS = ['最佳照護應用', '最好玩', '最有創意'];
@@ -137,3 +137,19 @@ export const adminSetAwards = (shown, list) => setDoc(doc(db, 'config', 'awards'
 export const adminSetOpen = open => setDoc(doc(db, 'config', 'site'), { open: !!open });
 export const adminHide = (type, id, hidden) => updateDoc(doc(db, type === 'work' ? 'works' : 'comments', id), { hidden: !!hidden });
 export async function adminHtml(id) { const s = await getDoc(doc(db, 'html', id)); return s.exists() ? s.data().html : ''; }
+
+export async function adminClearAll(onStep) {
+  const counts = {};
+  for (const name of ['votes', 'comments', 'html', 'works', 'students']) {
+    const snap = await getDocs(collection(db, name));
+    counts[name] = snap.size;
+    for (let i = 0; i < snap.docs.length; i += 400) {
+      const b = writeBatch(db);
+      snap.docs.slice(i, i + 400).forEach(d => b.delete(d.ref));
+      await b.commit();
+    }
+    if (onStep) onStep(name, snap.size);
+  }
+  await setDoc(doc(db, 'config', 'awards'), { shown: false, list: [], at: serverTimestamp() });
+  return counts;
+}

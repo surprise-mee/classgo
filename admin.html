@@ -49,7 +49,7 @@ pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--dot);bord
 </style>
 </head>
 <body>
-<div class="top"><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E7B6CB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-5 4 10 2-5h7"/></svg></span><b>衛教遊戲闖關・老師後台</b><div class="r"><button class="btn sm" id="openBtn" style="display:none"></button><span id="upd"></span><button class="btn ghost sm hidden" id="csv">下載 Excel</button><button class="btn ghost sm hidden" id="out">登出</button></div></div>
+<div class="top"><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E7B6CB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-5 4 10 2-5h7"/></svg></span><b>衛教遊戲闖關・老師後台</b><div class="r"><button class="btn sm" id="openBtn" style="display:none"></button><span id="upd"></span><button class="btn ghost sm hidden" id="csv">下載 Excel</button><button class="btn ghost sm hidden" id="wipe">清空學生資料</button><button class="btn ghost sm hidden" id="out">登出</button></div></div>
 <main>
   <section class="card login" id="loginBox">
     <h2>老師登入</h2>
@@ -64,13 +64,20 @@ pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--dot);bord
   </section>
 </main>
 <script type="module">
-import * as FB from './fb.js?v=6';
+import * as FB from './fb.js?v=7';
 const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let AWD=null,D=null,tab='students',selSid=null,playId=null,unwatch=null;
 const alertBox=m=>{$('#upd').textContent='⚠ '+m};
-const show=on=>{$('#loginBox').classList.toggle('hidden',on);$('#app').classList.toggle('hidden',!on);$('#csv').classList.toggle('hidden',!on);$('#out').classList.toggle('hidden',!on)};
+const show=on=>{$('#loginBox').classList.toggle('hidden',on);$('#app').classList.toggle('hidden',!on);$('#csv').classList.toggle('hidden',!on);$('#wipe').classList.toggle('hidden',!on);$('#out').classList.toggle('hidden',!on)};
 $('#go').addEventListener('click',async()=>{$('#lerr').textContent='';try{await FB.adminSignIn()}catch(e){$('#lerr').textContent=e.code==='auth/popup-blocked'?'瀏覽器擋住了登入視窗，請允許這個網站開啟彈出式視窗後再按一次。':e.code==='auth/popup-closed-by-user'?'登入視窗被關掉了，請再按一次。':'登入沒有完成：'+(e.code||e.message)}});
 $('#out').addEventListener('click',()=>FB.adminSignOut());
+$('#wipe').addEventListener('click',async()=>{if(!D)return;
+ const n=`學生 ${D.students.length} 位、作品 ${D.works.length} 份、留言 ${D.comments.length} 則、投票 ${D.votes.length} 票`;
+ const a=prompt(`這會永久刪除所有學生資料，無法復原：\n${n}\n\n建議先按「下載 Excel」備份。\n確定要清空，請輸入「清空」兩個字：`);
+ if(a===null)return;if(a.trim()!=='清空'){alert('輸入的不是「清空」，沒有刪除任何資料。');return}
+ const b=$('#wipe');b.disabled=true;b.textContent='清空中…';
+ try{await FB.adminClearAll((k,c)=>{b.textContent='清空中…'+({votes:'投票',comments:'留言',html:'作品檔',works:'作品',students:'學生'})[k]+' ✓'});alert('已清空：'+n+'。課程開放狀態沒有改變。')}catch(e){alert('清空到一半失敗：'+(e.code||e.message)+'\n可以再按一次繼續清空。')}
+ b.disabled=false;b.textContent='清空學生資料'});
 FB.onAdmin(u=>{if(unwatch){unwatch();unwatch=null}D=null;
  if(!u){show(false);$('#openBtn').style.display='none';return}
  if(u.email!==FB.ADMIN_EMAIL){show(false);$('#lerr').textContent=`${u.email} 不是老師帳號，請登出後改用老師的 Google 帳號。`;$('#out').classList.remove('hidden');return}
