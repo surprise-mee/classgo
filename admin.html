@@ -69,7 +69,7 @@ const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"'
 let D=null,tab='students',selSid=null,playId=null,unwatch=null;
 const alertBox=m=>{$('#upd').textContent='⚠ '+m};
 const show=on=>{$('#loginBox').classList.toggle('hidden',on);$('#app').classList.toggle('hidden',!on);$('#csv').classList.toggle('hidden',!on);$('#out').classList.toggle('hidden',!on)};
-$('#go').addEventListener('click',async()=>{$('#lerr').textContent='';try{await FB.adminSignIn()}catch(e){$('#lerr').textContent='登入沒有完成：'+(e.code||e.message)}});
+$('#go').addEventListener('click',async()=>{$('#lerr').textContent='';try{await FB.adminSignIn()}catch(e){$('#lerr').textContent=e.code==='auth/popup-blocked'?'瀏覽器擋住了登入視窗，請允許這個網站開啟彈出式視窗後再按一次。':e.code==='auth/popup-closed-by-user'?'登入視窗被關掉了，請再按一次。':'登入沒有完成：'+(e.code||e.message)}});
 $('#out').addEventListener('click',()=>FB.adminSignOut());
 FB.onAdmin(u=>{if(unwatch){unwatch();unwatch=null}D=null;
  if(!u){show(false);$('#openBtn').style.display='none';return}
