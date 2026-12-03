@@ -289,6 +289,7 @@ let FB=null;try{FB=await import('./fb.js?v=6')}catch(e){console.error(e)}
 {
 const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names=['體驗','方法','設定目標','生成腳本','生成 HTML','博覽會','人氣遊戲','進階'];
+if(/[?&]reset/.test(location.search)){try{localStorage.removeItem('classgo')}catch(e){}try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]reset(=[^&]*)?/,'').replace(/^&/,'?'))}catch(e){}}
 let st={done:0,cur:1,plan:{},works:[]};
 try{Object.assign(st,JSON.parse(localStorage.getItem('classgo')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('classgo',JSON.stringify(st))}catch(e){}};
