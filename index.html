@@ -55,6 +55,8 @@ h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:10px 0 6px;text-wrap:ba
 .lb .none{padding:18px 16px;color:var(--mut);margin:0}
 .awards .wait{grid-column:1/-1;background:var(--card);border:1.5px dashed var(--line);border-radius:16px;padding:34px 18px;text-align:center}.awards .wait p{margin:6px 0 0;color:var(--mut)}
 .mine{margin-top:14px}.mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--soft)}.mrow:first-child{border-top:0}.mrow b{font-size:15px}.mrow .v{font:600 11px var(--mono);color:var(--mut)}.mrow .st{font:700 12px inherit;border-radius:8px;padding:2px 8px;background:var(--soft);color:var(--vi)}.mrow .st.pr{color:var(--pk)}.mrow .btn{margin-left:auto;min-height:34px;padding:0 12px;font-size:13px}
+.viewer #who,.viewer .map,.viewer .bar,.viewer #subCard,.viewer #mineBox,.viewer .lv .learn,.viewer [data-done],.viewer .votes,.viewer .vote-k,.viewer .cform,.viewer #offnote,.viewer #code0,.viewer #meid,.viewer #sec1,.viewer #sec2,.viewer #sec3,.viewer #sec4,.viewer #sec5,.viewer #sec8,.viewer #sec6 .group+.hint{display:none!important}.viewer #awards{margin-top:16px}
+.viewer #sec6,.viewer #sec7{display:block!important}.viewer #sec7{margin-top:22px}
 .learn{color:var(--mut);margin:0 0 18px;padding-left:12px;border-left:3px solid var(--vi)}
 h3{font-size:17px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
 h3 .n{font:600 11px var(--mono);background:var(--ink);color:var(--card);border-radius:6px;padding:2px 7px}
@@ -252,7 +254,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
   <span class="tag">關卡 6｜作品博覽會</span>
   <h2>分享你的作品，去玩別人的遊戲</h2>
   <p class="learn">這關學什麼：從別人的回饋看見自己的作品。試玩後可以留言寫優點或建議。</p>
-  <div class="card">
+  <div class="card" id="subCard">
     <p class="hint" style="margin:0">送出者：<b id="subby"></b>。同一個遊戲名稱再送一次，會更新成新版本，不會多出一份。</p>
     <label for="wtitle" class="req">遊戲名稱</label><input type="text" id="wtitle">
     <label>要公開嗎？</label>
@@ -287,10 +289,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-let FB=null;try{FB=await import('./fb.js?v=8')}catch(e){console.error(e)}
+let FB=null;try{FB=await import('./fb.js?v=9')}catch(e){console.error(e)}
 {
 const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names=['體驗','方法','設定目標','生成腳本','生成 HTML','博覽會','人氣遊戲','進階'];
+const viewMode=/[?&]view/.test(location.search);if(viewMode)document.body.classList.add('viewer');
 if(/[?&]reset/.test(location.search)){try{localStorage.removeItem('classgo')}catch(e){}try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]reset(=[^&]*)?/,'').replace(/^&/,'?'))}catch(e){}}
 let st={done:0,cur:1,plan:{},works:[]};
 try{Object.assign(st,JSON.parse(localStorage.getItem('classgo')||'{}'))}catch(e){}
@@ -428,11 +431,11 @@ const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':
 let W=[],myVotes={};
 let wallBusy=false;
 let unWall=null;
-const loadWall=async(manual)=>{if(remote){if(!unWall){unWall=FB.watchWall(ws=>{W=ws;renderWall()},()=>toast('作品牆連線中斷，請重新整理頁面'));FB.watchMyVotes(m=>{myVotes=m;renderWall()})}else if(manual)toast('作品牆會自動即時更新');return}else{W=st.works.filter(x=>x.pub).map(x=>({id:x.id,sid:x.sid,nick:x.nick,title:x.title,ex:x.ex,comments:x.c.map(c=>typeof c==='string'?{n:'同學',t:c,d:''}:c)}));myVotes=st.votes||{}}renderWall()};
+const loadWall=async(manual)=>{if(remote){if(!unWall){unWall=FB.watchWall(ws=>{W=ws;renderWall()},()=>toast('作品牆連線中斷，請重新整理頁面'));if(!viewMode)FB.watchMyVotes(m=>{myVotes=m;renderWall()})}else if(manual)toast('作品牆會自動即時更新');return}else{W=st.works.filter(x=>x.pub).map(x=>({id:x.id,sid:x.sid,nick:x.nick,title:x.title,ex:x.ex,comments:x.c.map(c=>typeof c==='string'?{n:'同學',t:c,d:''}:c)}));myVotes=st.votes||{}}renderWall()};
 const openC={};
 const renderWall=()=>{$('#wallstat').textContent=`${W.length} 件作品`;const mine=st.me&&st.me.sid;$('#wall').innerHTML=W.length?W.map((x,i)=>{const cs=x.comments,show=openC[x.id]?cs:cs.slice(-2);return `<article class="post"><div class="ph"><span class="av" aria-hidden="true">${esc([...String(x.nick)][0]||'?')}</span><div><h4>${esc(x.title)}${x.ex?'<span class="ex">範例</span>':''}</h4><div class="by">${esc(x.nick)}</div></div><span class="pbtn"><button class="btn" data-play="${i}">試玩</button></span></div><div class="vote-k">投票${x.sid===mine?'｜自己的作品不能投':''}</div><div class="votes">${CATS.map(c=>`<button data-vote="${i}" data-c="${c}" class="${myVotes[c]===x.id?'on':''}" ${x.sid===mine?'disabled':''}>${myVotes[c]===x.id?'✓ ':''}${c}</button>`).join('')}</div><div class="thread"><span class="cnt">留言 ${cs.length}</span>${cs.length>2?`<button class="more" data-more="${esc(x.id)}">${openC[x.id]?'收合':'看全部 '+cs.length+' 則'}</button>`:''}${show.map(c=>`<div class="msg"><b>${esc(c.n)}</b><small>${esc(c.d||'')}</small><p>${esc(c.t)}</p></div>`).join('')}<div class="cform" style="grid-template-columns:minmax(0,1fr) auto"><input type="text" id="cm${i}" placeholder="輸入留言（優點或建議）" aria-label="留言內容" maxlength="300"><button class="btn" data-cm="${i}">送出</button></div></div></article>`}).join(''):'<p class="hint">還沒有公開的作品，送出第一份吧。</p>'};
 $('#wall').addEventListener('click',async e=>{
- const p=e.target.closest('[data-play]');if(p){const x=W[p.dataset.play];let h=null;if(remote){try{h=await FB.getHtml(x.id)}catch(err){toast('讀取作品失敗')}}else h=(st.works.find(w=>w.id===x.id)||{}).html;if(h){loadPlayer('pw',h,x.title+'｜'+x.nick);$('#ov').classList.add('on');$('#ov').setAttribute('aria-hidden','false');$('#ovx').focus()}return}
+ const p=e.target.closest('[data-play]');if(p){const x=W[p.dataset.play];let h=null;if(remote){try{h=await FB.getHtml(x.id,viewMode)}catch(err){toast('讀取作品失敗')}}else h=(st.works.find(w=>w.id===x.id)||{}).html;if(h){loadPlayer('pw',h,x.title+'｜'+x.nick);$('#ov').classList.add('on');$('#ov').setAttribute('aria-hidden','false');$('#ovx').focus()}return}
  const mo=e.target.closest('[data-more]');if(mo){openC[mo.dataset.more]=!openC[mo.dataset.more];renderWall();return}
  const c=e.target.closest('[data-cm]');if(c){const i=c.dataset.cm,v=$('#cm'+i).value.trim();if(!v)return;const x=W[i];c.disabled=true;if(remote){try{await FB.comment(x.id,v,meTag());$('#cm'+i).value=''}catch(err){toast('留言失敗：'+err.message);c.disabled=false;return}}else{st.works.find(w=>w.id===x.id).c.push({n:meTag(),t:v,d:now()});save()}toast('留言已送出');loadWall();return}
  const vb=e.target.closest('[data-vote]');if(vb){const x=W[vb.dataset.vote],cat=vb.dataset.c;if(remote){try{await FB.vote(x.id,cat)}catch(err){toast('投票失敗，請再試一次');return}}else{st.votes=Object.assign(st.votes||{},{[cat]:x.id});save()}myVotes[cat]=x.id;renderWall();toast(`已投給「${x.title}」：${cat}`)}});
@@ -458,7 +461,7 @@ const renderAwards=()=>{const box=$('#awards');if(!box)return;
  const nv={};
  box.innerHTML=AW.list.map((c,ci)=>{const mx=Math.max(1,...c.items.map(w=>w.votes));return `<section class="lb"><div class="lb-h"><span class="ic">${CATIC[c.cat]||""}</span><b>${esc(c.cat)}</b><span class="live"><i></i>LIVE</span></div>${c.items.length?`<ol>${c.items.map(w=>{const k=ci+'_'+w.id,pv=prevV[k];nv[k]=w.votes;const r=w.rank||1;return `<li class="r${Math.min(r,3)}${pv!==undefined&&pv!==w.votes?' bump':''}"><span class="md">${r}</span><div class="nm"><b>${esc(w.title)}</b><small>${esc(w.nick)}</small><div class="vb"><span><i data-w="${Math.round(w.votes/mx*100)}" style="width:${pv!==undefined?Math.round(pv/mx*100):0}%"></i></span><em>${w.votes} 票</em></div></div><button class="btn" data-aw="${esc(w.id)}" data-t="${esc(w.title+'｜'+w.nick)}">試玩</button></li>`}).join('')}</ol>`:'<p class="none">這個類別還沒有人投票</p>'}</section>`}).join('');
  prevV=nv;requestAnimationFrame(()=>requestAnimationFrame(()=>box.querySelectorAll('[data-w]').forEach(i=>i.style.width=i.dataset.w+'%')))};
-const openPlay=async(id,title,fs)=>{let h=null;if(remote){try{h=await FB.getHtml(id)}catch(err){toast('讀取作品失敗')}}else h=(st.works.find(w=>w.id===id)||{}).html;if(!h)return;loadPlayer('pw',h,title);$('#ov').classList.add('on');$('#ov').setAttribute('aria-hidden','false');if(fs){const pl=$('#pl_pw'),b=pl.querySelector('[data-pfs]');const fb=()=>{pl.classList.add('max');b.textContent='離開全螢幕'};try{const r=pl.requestFullscreen&&pl.requestFullscreen();if(r&&r.catch)r.catch(fb);else if(!r)fb()}catch(e){fb()}}else $('#ovx').focus()};
+const openPlay=async(id,title,fs)=>{let h=null;if(remote){try{h=await FB.getHtml(id,viewMode)}catch(err){toast('讀取作品失敗')}}else h=(st.works.find(w=>w.id===id)||{}).html;if(!h)return;loadPlayer('pw',h,title);$('#ov').classList.add('on');$('#ov').setAttribute('aria-hidden','false');if(fs){const pl=$('#pl_pw'),b=pl.querySelector('[data-pfs]');const fb=()=>{pl.classList.add('max');b.textContent='離開全螢幕'};try{const r=pl.requestFullscreen&&pl.requestFullscreen();if(r&&r.catch)r.catch(fb);else if(!r)fb()}catch(e){fb()}}else $('#ovx').focus()};
 $('#awards').addEventListener('click',e=>{const b=e.target.closest('[data-aw]');if(b)openPlay(b.dataset.aw,b.dataset.t,!!b.dataset.fs)});
 const localAwards=()=>{const t={};CATS.forEach(c=>t[c]={});Object.entries(st.votes||{}).forEach(([c,id])=>{if(t[c])t[c][id]=(t[c][id]||0)+1});return{shown:true,list:CATS.map(c=>{const L=Object.entries(t[c]);const mx=Math.max(0,...L.map(x=>x[1]));L.sort((a,b)=>b[1]-a[1]);return{cat:c,items:L.slice(0,3).map(([id,v],i)=>{const w=st.works.find(x=>x.id===id)||{};return{id,title:w.title||'',nick:w.nick||'',votes:v,rank:i+1}})}})}};
 const startAwards=()=>{if(awOn)return;awOn=true;if(remote)FB.watchAwards(a=>{AW=a;renderAwards()});else{AW=localAwards();renderAwards()}};
@@ -496,7 +499,7 @@ const previewMode=/[?&]preview/.test(location.search);
 const setOpen=o=>{$('#soon').style.display=o?'none':'block';$('#heroBox').style.display=o?'':'none';$('#mainBox').style.display=o?'':'none';$('#code0').style.display=o?'':'none';$('#meid').style.display=o?'':'none';if(o&&!started){started=true;render();loadWall();startAwards();startMine()}};
 let started=false;
 if(remote&&st.me)FB.ready().then(id=>{if(st.me.sid!==id){st.me.sid=id;save()}}).catch(()=>{});
-setOpen(false);if(previewMode)setOpen(true);else if(remote)FB.watchOpen(o=>setOpen(o));
+setOpen(false);if(viewMode){const sub=document.querySelector('#heroBox p:not(.eyebrow)');if(sub)sub.textContent='作品博覽會・人氣排行榜（觀看模式，即時更新）';setOpen(true)}else if(previewMode)setOpen(true);else if(remote)FB.watchOpen(o=>setOpen(o));
 }
 </script>
 </body>

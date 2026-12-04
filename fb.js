@@ -103,8 +103,8 @@ export async function watchMyWorks(cb) {
 }
 export async function setPub(id, pub) { await ready(); await updateDoc(doc(db, 'works', id), { pub: !!pub }); }
 
-export async function getHtml(id) {
-  await ready();
+export async function getHtml(id, noAuth) {
+  if (!noAuth) await ready();
   const s = await getDoc(doc(db, 'html', id));
   if (!s.exists()) throw new Error('找不到作品');
   return s.data().html;
